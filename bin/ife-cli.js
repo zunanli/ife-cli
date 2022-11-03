@@ -50,8 +50,10 @@ module.exports = async () => {
   };
 
   if (isProdEnv) {
-    ssrCompilerParams.csrEntryFileRelativePathList = csrAssets.csrEntryFileRelativePathList; // production环境下csrEntryFileRelativePathList才会有值
-    ssrCompilerParams.csrAssetFileRelativePathList = csrAssets.csrAssetFileRelativePathList; // production环境下csrAssetFileRelativePathList才会有值
+    // production环境下csrEntryFileRelativePathList才会有值
+    ssrCompilerParams.csrEntryFileRelativePathList = csrAssets.csrEntryFileRelativePathList;
+    // production环境下csrAssetFileRelativePathList才会有值
+    ssrCompilerParams.csrAssetFileRelativePathList = csrAssets.csrAssetFileRelativePathList;
   }
 
   const uploadFiles = await require(ssrCompilerFilePath)(ssrCompilerParams);
