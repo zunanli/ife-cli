@@ -1,0 +1,155 @@
+const path = require('path');
+const webpack = require('webpack');
+const CaseSensitivePathsPlugin = require('case-sensitive-paths-webpack-plugin');
+const helpers = require('../../lib/helpers');
+const nodeExternals = require('webpack-node-externals');
+const globalConfig = require('../../config/global');
+const webpackCommonConfig = require('../../config/webpack');
+const once = require('once');
+const open = require('open');
+const openOnce = once(open);
+
+module.exports = ({ ssrEntryList }) => {
+  const {
+    webappDirPath,
+    ifeCliNodeModulesDirPath,
+    clientSrcDirPath,
+    serverSrcDirPath,
+    webappNodeModulesPath,
+    webappName,
+  } = global.ifeCliConstants;
+  const { env, jsExtensionRegexp, clientBuildPrefix, jsExtensionList, ccAssetsBuildPrefix, serverBuildPrefix } =
+    globalConfig;
+  const {
+    nodeModulesDirRegexp,
+    cssAndScssRegexp,
+    assetsResourceExtensionRegexp,
+    styleCommonLoader,
+    babelSettings,
+    clientScriptSRCRegexp,
+    ssrTarget,
+    webpackDevServerPort,
+  } = webpackCommonConfig;
+  const ssrStaticServerPort = 6699;
+
+  helpers.setBabelSettingsOfSSR(webpackCommonConfig);
+
+  const rules = [
+    {
+      test: assetsResourceExtensionRegexp,
+      type: 'asset/resource',
+    },
+    {
+      test: cssAndScssRegexp,
+      use: [...styleCommonLoader],
+    },
+    {
+      test: jsExtensionRegexp,
+      use: [babelSettings],
+      exclude: nodeModulesDirRegexp,
+    },
+    {
+      test: jsExtensionRegexp,
+      loader: 'string-replace-loader',
+      options: {
+        search: clientScriptSRCRegexp,
+        replace(match, relativePathWithoutExt, ext) {
+          const hasRelativePathWithoutExt = typeof relativePathWithoutExt !== 'undefined';
+          const hasExt = typeof ext !== 'undefined';
+
+          if (hasRelativePathWithoutExt && hasExt) {
+            return `crossOrigin="anonymous" src="http://127.0.0.1:${webpackDevServerPort}/${clientBuildPrefix}${webappName}/${relativePathWithoutExt}.js"`;
+          }
+
+          return match;
+        },
+      },
+    },
+  ];
+
+  const webpackConfig = {
+    mode: env.dev,
+    devtool: 'source-map',
+    context: webappDirPath,
+    entry: ssrEntryList,
+    cache: true,
+    resolve: {
+      modules: [webappNodeModulesPath],
+      extensions: jsExtensionList,
+      alias: {
+        '@clientsrc': clientSrcDirPath,
+        '@src': serverSrcDirPath,
+      },
+    },
+    resolveLoader: {
+      modules: [ifeCliNodeModulesDirPath],
+    },
+    plugins: [new CaseSensitivePathsPlugin()],
+    output: {
+      path: webappDirPath,
+      filename: '[name].js',
+      assetModuleFilename: `${ccAssetsBuildPrefix}${webappName}/assets/[name][ext]`,
+      chunkFilename: `${serverBuildPrefix}[name].chunk.js`,
+      libraryTarget: 'commonjs2',
+      publicPath: `http://127.0.0.1:${ssrStaticServerPort}/`,
+    },
+    optimization: {
+      chunkIds: 'named',
+      moduleIds: 'named',
+    },
+    target: ssrTarget,
+    externalsPresets: { node: true },
+    externals: [
+      nodeExternals({
+        allowlist: [],
+        additionalModuleDirs: [webappNodeModulesPath],
+      }),
+    ],
+    module: {
+      rules,
+    },
+    watch: true,
+    watchOptions: {
+      poll: 200,
+    },
+  };
+
+  const runSSRStaticServerOnce = once(() => {
+    const express = require('express');
+    const serveStatic = require('serve-static');
+    const app = express();
+    const cors = require('cors');
+
+    const ssrclientBuildDirPath = path.join(webappDirPath);
+    app.use(cors());
+    app.use(serveStatic(path.join(ssrclientBuildDirPath)));
+    app.listen(ssrStaticServerPort);
+  });
+
+  const appPort = require(path.join(webappDirPath, 'package.json')).port;
+  const restartServer = () => {
+    helpers.log('server dir has changed, now restart app.js');
+    helpers.runApp(webappDirPath, () => {
+      openOnce(`http://127.0.0.1:${appPort}`);
+
+      // 必须要等待SSR构建完成后才触发刷新页面操作
+      helpers.triggerSSRLiveReload();
+    });
+  };
+
+  return new Promise((resolve, reject) => {
+    webpack(webpackConfig, (err, stats) => {
+      if (err) {
+        reject(err);
+        return;
+      }
+
+      runSSRStaticServerOnce();
+      const wrapperLogInfo = `${webappName} ssr compile`;
+      helpers.formatLogWithWrapper(wrapperLogInfo, stats.toString());
+      restartServer();
+
+      resolve();
+    });
+  });
+};

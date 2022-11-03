@@ -1,0 +1,81 @@
+const ImageMinimizerPlugin = require('image-minimizer-webpack-plugin');
+const globalConfig = require('./global');
+const { ifeCliNodeModulesDirPath } = global.ifeCliConstants;
+const { clientSrcResourcePrefix, jsExtensionList } = globalConfig;
+
+module.exports = {
+  csrTarget: ['web', 'es5'],
+  ssrTarget: ['node', 'es2022'],
+  nodeModulesDirRegexp: /node_modules/,
+  assetsResourceExtensionRegexp: /\.(jpe?g|png|gif|svg|webp|ttf|woff|woff2)$/i,
+  cssAndScssRegexp: /\.(css|scss)$/,
+  externals: {
+    react: 'React',
+    'react-dom': 'ReactDOM',
+    redux: 'Redux',
+    'react-redux': 'ReactRedux',
+    'redux-thunk': 'ReduxThunk',
+    'react-router': 'ReactRouter',
+    'react-router-dom': 'ReactRouterDOM',
+    immutable: 'Immutable',
+    antd: 'antd',
+  },
+  babelSettings: {
+    loader: 'babel-loader',
+    options: {
+      cacheDirectory: true,
+      presets: [
+        [
+          `${ifeCliNodeModulesDirPath}@babel/preset-env`,
+          {
+            modules: false,
+          },
+        ],
+        `${ifeCliNodeModulesDirPath}@babel/preset-typescript`,
+        `${ifeCliNodeModulesDirPath}@babel/preset-react`,
+      ],
+      compact: false,
+      plugins: [],
+    },
+  },
+  styleCommonLoader: [
+    {
+      loader: 'css-loader',
+      options: {
+        esModule: false,
+        modules: {
+          auto: /(?<!(iconfont.scss|base.scss))$/i, // CSS Modules编译忽略iconfont.css与关键直出的base.scss
+        },
+        sourceMap: false,
+      },
+    },
+    {
+      loader: 'postcss-loader',
+      options: {
+        postcssOptions: {
+          plugins: [['postcss-preset-env']],
+        },
+      },
+    },
+    {
+      loader: 'sass-loader',
+      options: {
+        sourceMap: false,
+      },
+    },
+  ],
+  imagemin: new ImageMinimizerPlugin({
+    minimizer: {
+      implementation: ImageMinimizerPlugin.imageminMinify,
+      options: {
+        plugins: [
+          ['jpegtran', { progressive: true }],
+          ['optipng', { optimizationLevel: 3 }],
+        ],
+      },
+    },
+  }),
+  clientScriptSRCRegexp: new RegExp(`src="${clientSrcResourcePrefix}(.+/main)(${jsExtensionList.join('|')})"`, 'ig'),
+  assetFileHashLength: 7,
+  webpackDevServerPort: 9989,
+};

@@ -1,0 +1,9 @@
+.vscode
+.next
+node_modules
+dist
+build
+*.tar.gz
+*DS_Store
+.history
+.tmp

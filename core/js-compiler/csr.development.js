@@ -1,0 +1,155 @@
+const fs = require('fs');
+const path = require('path');
+const helpers = require('../../lib/helpers');
+const globalConfig = require('../../config/global');
+const webpackCommonConfig = require('../../config/webpack');
+const compileTemplate = require('compile-template');
+const webpack = require('webpack');
+const WebpackDevServer = require('webpack-dev-server');
+const CaseSensitivePathsPlugin = require('case-sensitive-paths-webpack-plugin');
+const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin');
+const iconfontBuild = require('../style-compiler/iconfont');
+const spritesBuild = require('../style-compiler/sprites');
+
+module.exports = async ({ csrEntryList }) => {
+  helpers.startSSRLiveReloadWSServer();
+
+  const {
+    webappDirPath,
+    ifeCliNodeModulesDirPath,
+    clientSrcDirPath,
+    clientBuildDirPath,
+    webappNodeModulesPath,
+    webappName,
+    clientBuildPrefixWithWebappName,
+  } = global.ifeCliConstants;
+  const { webpackDevServerPort } = webpackCommonConfig;
+  const {
+    nodeModulesDirRegexp,
+    cssAndScssRegexp,
+    assetsResourceExtensionRegexp,
+    styleCommonLoader,
+    babelSettings,
+    csrTarget,
+  } = webpackCommonConfig;
+
+  await iconfontBuild();
+  await spritesBuild();
+
+  helpers.setBabelSettingsOfCSR(webpackCommonConfig);
+
+  const forIE = helpers.hasArgument(process.argv, '--ie');
+  if (!forIE) {
+    webpackCommonConfig.babelSettings.options.plugins.push(require.resolve('react-refresh/babel'));
+  }
+
+  const { env, jsExtensionRegexp, jsExtensionList, liveReloadPort } = globalConfig;
+
+  const webpackConfig = {
+    mode: env.dev,
+    devtool: 'inline-source-map',
+    context: webappDirPath,
+    entry: csrEntryList,
+    output: {
+      path: webappDirPath,
+      filename: '[name].js',
+      assetModuleFilename: `${clientBuildPrefixWithWebappName}/assets/[name][ext]`,
+      chunkFilename: `${clientBuildPrefixWithWebappName}/[name].chunk.js`,
+      publicPath: 'auto',
+    },
+    optimization: {
+      chunkIds: 'named',
+      moduleIds: 'named',
+    },
+    externals: [],
+    module: {
+      rules: [
+        {
+          test: assetsResourceExtensionRegexp,
+          type: 'asset/resource',
+        },
+        {
+          test: cssAndScssRegexp,
+          use: ['style-loader', ...styleCommonLoader],
+        },
+        {
+          test: jsExtensionRegexp,
+          use: [babelSettings],
+          exclude: nodeModulesDirRegexp,
+        },
+      ],
+    },
+    plugins: [
+      new CaseSensitivePathsPlugin(),
+      new webpack.BannerPlugin({
+        banner: () => {
+          const autorefreshHTMLRender = compileTemplate(
+            fs.readFileSync(`${__dirname}/template/ssrlivereload.tpl`).toString(),
+          );
+          return autorefreshHTMLRender({ port: liveReloadPort });
+        },
+        raw: true,
+        entryOnly: true,
+        footer: true,
+      }),
+    ],
+    target: csrTarget,
+    cache: true,
+    resolve: {
+      modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
+      extensions: jsExtensionList,
+      alias: {
+        '@src': clientSrcDirPath,
+        '@build': path.join(clientBuildDirPath, webappName),
+      },
+    },
+    resolveLoader: {
+      modules: [ifeCliNodeModulesDirPath],
+    },
+    devServer: {
+      hot: !forIE,
+      port: webpackDevServerPort,
+      allowedHosts: 'auto',
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Headers': '*',
+        'Access-Control-Allow-Methods': '*',
+      },
+    },
+    watch: true,
+    watchOptions: {
+      poll: 200,
+    },
+    stats: 'none',
+  };
+
+  if (!forIE) {
+    webpackConfig.plugins.push(new ReactRefreshWebpackPlugin());
+  } else {
+    webpackConfig.plugins.push(
+      new webpack.BannerPlugin({
+        banner: () => {
+          return 'window.WebSocket = function(){};';
+        },
+        raw: true,
+        entryOnly: true,
+      }),
+    );
+  }
+
+  return new Promise((resolve, reject) => {
+    new WebpackDevServer(
+      webpackConfig.devServer,
+      webpack(webpackConfig, (err, stats) => {
+        if (err) {
+          reject(err);
+          return;
+        }
+
+        const wrapperLogInfo = `${webappName} csr compile`;
+        helpers.formatLogWithWrapper(wrapperLogInfo, stats.toString());
+        resolve();
+      }),
+    ).start();
+  });
+};
