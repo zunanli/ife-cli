@@ -56,8 +56,8 @@ Node.js工程文件目录路径
 
 ## 私有NPM包发布操作详细说明
 
-参考：[私有NPM包发布操作详细说明]()
+参考：[私有NPM包发布操作详细说明](https://git.woa.com/ife/docs/blob/master/%E7%A7%81%E6%9C%89NPM%E5%8C%85%E5%8F%91%E5%B8%83%E6%93%8D%E4%BD%9C%E8%AF%A6%E7%BB%86%E8%AF%B4%E6%98%8E.md)
 
 ## ife团队开发指南
 
-参考：[ife团队开发指南]()
+参考：[ife团队开发指南](https://git.woa.com/ife/docs/blob/master/ife%E5%9B%A2%E9%98%9F%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.md)
