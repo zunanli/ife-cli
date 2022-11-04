@@ -18,8 +18,14 @@ module.exports = ({ ssrEntryList }) => {
     webappNodeModulesPath,
     webappName,
   } = global.ifeCliConstants;
-  const { env, jsExtensionRegexp, clientBuildPrefix, jsExtensionList, ccAssetsBuildPrefix, serverBuildPrefix } =
-    globalConfig;
+  const {
+    env,
+    jsExtensionRegexp,
+    clientBuildPrefix,
+    jsExtensionList,
+    criticialCssAssetsBuildPrefix,
+    serverBuildPrefix,
+  } = globalConfig;
   const {
     nodeModulesDirRegexp,
     cssAndScssRegexp,
@@ -88,7 +94,7 @@ module.exports = ({ ssrEntryList }) => {
     output: {
       path: webappDirPath,
       filename: '[name].js',
-      assetModuleFilename: `${ccAssetsBuildPrefix}${webappName}/assets/[name][ext]`,
+      assetModuleFilename: `${criticialCssAssetsBuildPrefix}${webappName}/assets/[name][ext]`,
       chunkFilename: `${serverBuildPrefix}[name].chunk.js`,
       libraryTarget: 'commonjs2',
       publicPath: `http://127.0.0.1:${ssrStaticServerPort}/`,

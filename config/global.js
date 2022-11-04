@@ -12,7 +12,7 @@ const globalConfig = {
   serverBuildPrefix: 'server/build/',
   appEntryFileName: 'app',
   clientBuildPrefix: 'client/build/',
-  ccAssetsBuildPrefix: 'client/build/fromcc/',
+  criticialCssAssetsBuildPrefix: 'client/build/fromcc/',
   ssrViewsSrcRelativePath: 'server/src/views/',
   ssrViewsBuildRelativePath: 'server/build/views/',
   liveReloadPort: 8999,

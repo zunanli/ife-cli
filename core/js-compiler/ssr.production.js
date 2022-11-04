@@ -23,7 +23,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     clientBuildPrefix,
     cdnServer,
     serverBuildPrefix,
-    ccAssetsBuildPrefix,
+    criticialCssAssetsBuildPrefix,
   } = globalConfig;
   const {
     nodeModulesDirRegexp,
@@ -99,7 +99,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
       path: webappDirPath,
       filename: '[name].js',
       chunkFilename: `${serverBuildPrefix}[name].chunk.js`,
-      assetModuleFilename: `${ccAssetsBuildPrefix}${webappName}/assets/[name]_[contenthash:${assetFileHashLength}][ext]`,
+      assetModuleFilename: `${criticialCssAssetsBuildPrefix}${webappName}/assets/[name]_[contenthash:${assetFileHashLength}][ext]`,
       libraryTarget: 'commonjs2',
       publicPath: `${cdnServer}`,
     },
