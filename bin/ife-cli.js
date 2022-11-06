@@ -6,7 +6,7 @@ const delAsync = require('del');
 
 module.exports = async () => {
   program.version(require('../package').version);
-  let programWithOptions = program.option('-w, --webapp-dir-path [absolute path]', 'webapp directory path');
+  let programWithOptions = program.option('-w, --webapp-dir-path [absolute/relative path]', 'webapp directory path');
 
   const { env, clientBuildPrefix, serverBuildPrefix } = globalConfig;
   const isProdEnv = process.env.NODE_ENV === env.prod;
