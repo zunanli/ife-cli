@@ -139,12 +139,11 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
       }
 
       const wrapperLogInfo = `${webappName} ssr compile`;
+      helpers.formatLogWithWrapper(wrapperLogInfo, stats.toString());
 
       if (stats.hasErrors() || stats.hasWarnings()) {
         throw new Error(`${wrapperLogInfo} error!`);
       }
-
-      helpers.formatLogWithWrapper(wrapperLogInfo, stats.toString());
 
       const uploadFiles = [];
       const ssrAssets = Object.keys(stats.compilation.assets);
