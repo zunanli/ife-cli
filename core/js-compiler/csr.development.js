@@ -129,7 +129,7 @@ module.exports = async ({ csrEntryList }) => {
     webpackConfig.plugins.push(
       new webpack.BannerPlugin({
         banner: () => {
-          return 'window.WebSocket = function(){};';
+          return 'if(!window.WebSocket){window.WebSocket=function(){};}';
         },
         raw: true,
         entryOnly: true,
