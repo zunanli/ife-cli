@@ -39,7 +39,7 @@ module.exports = async () => {
 
   const uploadFiles = await require(ssrCompilerFilePath)(ssrCompilerParams);
 
-  if (isProdEnv && local) {
+  if (isProdEnv && !local) {
     const { uid, pwd } = global.ifeCliParams;
     if (typeof uid !== 'string') {
       helpers.log('param `-u` must be string!');
