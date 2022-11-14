@@ -4,8 +4,8 @@ const helpers = require('../../lib/helpers');
 const globalConfig = require('../../config/global');
 const { buildPrefix } = require('../../config/global');
 
-module.exports = function (options) {
-  const { webappDirPath } = options;
+module.exports = function () {
+  const { webappDirPath } = global.ifeCliParams;
 
   if (!webappDirPath) {
     helpers.log('param `-w` is empty!');
