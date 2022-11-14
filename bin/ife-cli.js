@@ -6,6 +6,7 @@ const delAsync = require('del');
 module.exports = async () => {
   helpers.nodeVersionCheck();
   helpers.setIfeCliParams();
+  const { local } = global.ifeCliParams;
   const { csrEntryList, ssrEntryList } = scanner();
   const { env, clientBuildPrefix, serverBuildPrefix } = globalConfig;
   const { clientBuildDirPath, serverBuildDirPath } = global.ifeCliConstants;
@@ -38,7 +39,7 @@ module.exports = async () => {
 
   const uploadFiles = await require(ssrCompilerFilePath)(ssrCompilerParams);
 
-  if (isProdEnv && !helpers.hasArgument(process.argv, '-l')) {
+  if (isProdEnv && local) {
     const { uid, pwd } = global.ifeCliParams;
     if (typeof uid !== 'string') {
       helpers.log('param `-u` must be string!');
