@@ -2,7 +2,7 @@ const path = require('path');
 const webpack = require('webpack');
 const TerserPlugin = require('terser-webpack-plugin');
 const CaseSensitivePathsPlugin = require('case-sensitive-paths-webpack-plugin');
-const helpers = require('../../lib/helpers');
+const { setBabelSettingsOfSSR, formatLogWithWrapper, log } = require('../../lib/helpers');
 const nodeExternals = require('webpack-node-externals');
 const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
@@ -37,7 +37,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     ssrTarget,
   } = webpackCommonConfig;
 
-  helpers.setBabelSettingsOfSSR(webpackCommonConfig);
+  setBabelSettingsOfSSR(webpackCommonConfig);
 
   const rules = [
     {
@@ -139,7 +139,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
       }
 
       const wrapperLogInfo = `${webappName} ssr compile`;
-      helpers.formatLogWithWrapper(wrapperLogInfo, stats.toString());
+      formatLogWithWrapper(wrapperLogInfo, stats.toString());
 
       if (stats.hasErrors() || stats.hasWarnings()) {
         throw new Error(`${wrapperLogInfo} error!`);
@@ -162,7 +162,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
         uploadFiles.push(uploadFile);
       });
 
-      helpers.log('uploadFiles: ', uploadFiles);
+      log('uploadFiles: ', uploadFiles);
 
       compiler.close((err) => {
         if (err) {

@@ -1,7 +1,7 @@
 const path = require('path');
 const webpack = require('webpack');
 const CaseSensitivePathsPlugin = require('case-sensitive-paths-webpack-plugin');
-const helpers = require('../../lib/helpers');
+const { setBabelSettingsOfSSR, log, runApp, triggerSSRLiveReload, formatLogWithWrapper } = require('../../lib/helpers');
 const nodeExternals = require('webpack-node-externals');
 const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
@@ -38,7 +38,7 @@ module.exports = ({ ssrEntryList }) => {
   } = webpackCommonConfig;
   const ssrStaticServerPort = 6699;
 
-  helpers.setBabelSettingsOfSSR(webpackCommonConfig);
+  setBabelSettingsOfSSR(webpackCommonConfig);
 
   const rules = [
     {
@@ -134,12 +134,12 @@ module.exports = ({ ssrEntryList }) => {
 
   const appPort = require(path.join(webappDirPath, 'package.json')).port;
   const restartServer = () => {
-    helpers.log('server dir has changed, now restart app.js');
-    helpers.runApp(webappDirPath, () => {
+    log('server dir has changed, now restart app.js');
+    runApp(webappDirPath, () => {
       openOnce(`http://127.0.0.1:${appPort}`);
 
       // 必须要等待SSR构建完成后才触发刷新页面操作
-      helpers.triggerSSRLiveReload();
+      triggerSSRLiveReload();
     });
   };
 
@@ -152,7 +152,7 @@ module.exports = ({ ssrEntryList }) => {
 
       runSSRStaticServerOnce();
       const wrapperLogInfo = `${webappName} ssr compile`;
-      helpers.formatLogWithWrapper(wrapperLogInfo, stats.toString());
+      formatLogWithWrapper(wrapperLogInfo, stats.toString());
       restartServer();
 
       resolve();

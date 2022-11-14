@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const helpers = require('../../lib/helpers');
+const { startSSRLiveReloadWSServer, setBabelSettingsOfCSR, formatLogWithWrapper } = require('../../lib/helpers');
 const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
 const compileTemplate = require('compile-template');
@@ -12,7 +12,7 @@ const iconfontBuild = require('../style-compiler/iconfont');
 const spritesBuild = require('../style-compiler/sprites');
 
 module.exports = async ({ csrEntryList }) => {
-  helpers.startSSRLiveReloadWSServer();
+  startSSRLiveReloadWSServer();
 
   const {
     webappDirPath,
@@ -36,10 +36,10 @@ module.exports = async ({ csrEntryList }) => {
   await iconfontBuild();
   await spritesBuild();
 
-  helpers.setBabelSettingsOfCSR(webpackCommonConfig);
+  setBabelSettingsOfCSR(webpackCommonConfig);
 
-  const forIE = helpers.hasArgument(process.argv, '--ie');
-  if (!forIE) {
+  const { ie } = global.ifeCliParams;
+  if (!ie) {
     webpackCommonConfig.babelSettings.options.plugins.push(require.resolve('react-refresh/babel'));
   }
 
@@ -107,7 +107,7 @@ module.exports = async ({ csrEntryList }) => {
       modules: [ifeCliNodeModulesDirPath],
     },
     devServer: {
-      hot: !forIE,
+      hot: !ie,
       port: webpackDevServerPort,
       allowedHosts: 'auto',
       headers: {
@@ -123,7 +123,7 @@ module.exports = async ({ csrEntryList }) => {
     stats: 'none',
   };
 
-  if (!forIE) {
+  if (!ie) {
     webpackConfig.plugins.push(new ReactRefreshWebpackPlugin());
   } else {
     webpackConfig.plugins.push(
@@ -147,7 +147,7 @@ module.exports = async ({ csrEntryList }) => {
         }
 
         const wrapperLogInfo = `${webappName} csr compile`;
-        helpers.formatLogWithWrapper(wrapperLogInfo, stats.toString());
+        formatLogWithWrapper(wrapperLogInfo, stats.toString());
         resolve();
       }),
     ).start();

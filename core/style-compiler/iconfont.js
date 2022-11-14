@@ -1,7 +1,7 @@
 const { resolve } = require('path');
 const path = require('path');
 const globalConfig = require('../../config/global');
-const helpers = require('../../lib/helpers');
+const { getAllFilesByDir, log } = require('../../lib/helpers');
 
 module.exports = async () => {
   const { clientSrcDirPath, clientBuildDirPath, webappName } = global.ifeCliConstants;
@@ -10,17 +10,17 @@ module.exports = async () => {
   const iconfontSrcDirPath = path.join(clientSrcDirPath, iconfontRelativePath);
   const iconfontBuild = async () => {
     // 判断是否有iconfont需要处理
-    const svgFileList = helpers.getAllFilesByDir(iconfontSrcDirPath).filter((filePath) => {
+    const svgFileList = getAllFilesByDir(iconfontSrcDirPath).filter((filePath) => {
       return svgRegexp.test(filePath);
     });
 
     if (!svgFileList.length) {
-      helpers.log('iconfont dir is empty!');
+      log('iconfont dir is empty!');
       resolve();
       return;
     }
 
-    helpers.log('iconfont build start');
+    log('iconfont build start');
     const svgtofont = require('ife-svgtofont');
     return svgtofont({
       src: path.join(clientSrcDirPath, iconfontRelativePath),
@@ -38,10 +38,10 @@ module.exports = async () => {
       },
     })
       .then(() => {
-        helpers.log('iconfont build end');
+        log('iconfont build end');
       })
       .catch((e) => {
-        helpers.log('iconfont build error!', e);
+        log('iconfont build error!', e);
       });
   };
 

@@ -1,23 +1,23 @@
 const globalConfig = require('../config/global');
 const scanner = require('../core/js-compiler/scanner');
-const helpers = require('../lib/helpers');
+const { nodeVersionCheck, setIfeCliParams, log } = require('../lib/helpers');
 const delAsync = require('del');
 
 module.exports = async () => {
-  helpers.nodeVersionCheck();
-  helpers.setIfeCliParams();
+  nodeVersionCheck();
+  setIfeCliParams();
   const { local } = global.ifeCliParams;
   const { csrEntryList, ssrEntryList } = scanner();
   const { env, clientBuildPrefix, serverBuildPrefix } = globalConfig;
   const { clientBuildDirPath, serverBuildDirPath } = global.ifeCliConstants;
 
-  helpers.log('env:', process.env.NODE_ENV);
-  helpers.log(`clean: ${clientBuildPrefix} ${serverBuildPrefix}`);
+  log('env:', process.env.NODE_ENV);
+  log(`clean: ${clientBuildPrefix} ${serverBuildPrefix}`);
   await delAsync([clientBuildDirPath, serverBuildDirPath], { force: true });
-  helpers.log('webpack compile start...');
-  helpers.log('webapp js files to compile');
-  helpers.log('ssr entry list:', ssrEntryList);
-  helpers.log('csr entry list:', csrEntryList);
+  log('webpack compile start...');
+  log('webapp js files to compile');
+  log('ssr entry list:', ssrEntryList);
+  log('csr entry list:', csrEntryList);
 
   const csrCompilerFilePath = `../core/js-compiler/csr.${process.env.NODE_ENV}`;
   const csrAssets = await require(csrCompilerFilePath)({
@@ -44,22 +44,22 @@ module.exports = async () => {
   if (isProdEnv && !local) {
     const { uid, pwd } = global.ifeCliParams;
     if (typeof uid !== 'string') {
-      helpers.log('param `-u` must be string!');
+      log('param `-u` must be string!');
       process.exit(-1);
     }
 
     if (typeof pwd !== 'string') {
-      helpers.log('param `-p` must be string!');
+      log('param `-p` must be string!');
       process.exit(-1);
     }
 
     await require('../core/cos')(uploadFiles, uid, pwd);
 
-    helpers.log(buildSuccessfullyMsg);
+    log(buildSuccessfullyMsg);
     // 为了结束COS连接需要手动调用process.exit
     process.exit(0);
   }
 
-  helpers.log(buildSuccessfullyMsg);
+  log(buildSuccessfullyMsg);
   return buildSuccessfullyMsg;
 };

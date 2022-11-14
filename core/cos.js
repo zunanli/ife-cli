@@ -1,6 +1,6 @@
 const COSAPI = require('@tencent/cosapi');
 const { Rainbow } = require('@tencent/rainbow-node-sdk');
-const helpers = require('../lib/helpers');
+const { log } = require('../lib/helpers');
 const globalConfig = require('../config/global');
 
 const BUCKETNAME = 'ifestatic';
@@ -28,7 +28,7 @@ module.exports = async (uploadFiles, UID, PWD) => {
   const cosRainbowConfig = await httpRainbow.get('COS', rainbowOpts);
   const { SID, SK } = JSON.parse(cosRainbowConfig);
 
-  helpers.log('开始上传');
+  log('开始上传');
   const cosClinet = new COSAPI({
     secretID: SID,
     secretKey: SK,
@@ -51,7 +51,7 @@ module.exports = async (uploadFiles, UID, PWD) => {
       filePath,
     });
     if (data && data.statusCode === 200) {
-      helpers.log(`上传 ${filePath} => ${cdnPath} 成功！耗时 ${Date.now() - startTime}ms `);
+      log(`上传 ${filePath} => ${cdnPath} 成功！耗时 ${Date.now() - startTime}ms `);
       resultMap.push({
         [globalConfig.cdnServer + cdnPath]: filePath,
       });
@@ -59,5 +59,5 @@ module.exports = async (uploadFiles, UID, PWD) => {
       throw new Error(`上传出错 ${filePath} => ${cdnPath}`);
     }
   }
-  helpers.log('上传完成');
+  log('上传完成');
 };

@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const helpers = require('../../lib/helpers');
+const { log, getAllFilesByDir, getScriptElements } = require('../../lib/helpers');
 const globalConfig = require('../../config/global');
 const { buildPrefix } = require('../../config/global');
 
@@ -8,13 +8,13 @@ module.exports = function () {
   const { webappDirPath } = global.ifeCliParams;
 
   if (!webappDirPath) {
-    helpers.log('param `-w` is empty!');
+    log('param `-w` is empty!');
     process.exit(-1);
   }
 
   const webappDirAbsolutePath = path.resolve(webappDirPath);
   if (!fs.existsSync(webappDirAbsolutePath)) {
-    helpers.log(`can't find the webapp directory path: ${webappDirAbsolutePath}`);
+    log(`can't find the webapp directory path: ${webappDirAbsolutePath}`);
     process.exit(-1);
   }
 
@@ -36,7 +36,7 @@ module.exports = function () {
   const csrEntryList = {};
   const ssrEntryList = {};
 
-  const ssrEntryFilePathList = helpers.getAllFilesByDir(ssrViewsSrcPath).filter((filePath) => {
+  const ssrEntryFilePathList = getAllFilesByDir(ssrViewsSrcPath).filter((filePath) => {
     const isJSFile = jsExtensionRegexp.test(filePath);
     const isLegalEntryFileName = path.basename(filePath, path.extname(filePath)) === 'main';
     return isJSFile && isLegalEntryFileName;
@@ -54,7 +54,7 @@ module.exports = function () {
 
     const ssrTemplateContent = fs.readFileSync(ssrEntryFilePath).toString();
 
-    const csrScriptList = helpers.getScriptElements(ssrTemplateContent);
+    const csrScriptList = getScriptElements(ssrTemplateContent);
 
     for (const csrScriptListItem of csrScriptList) {
       const srcAttribute = csrScriptListItem.attrs.src;

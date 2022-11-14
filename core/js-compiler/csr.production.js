@@ -1,5 +1,5 @@
 const path = require('path');
-const helpers = require('../../lib/helpers');
+const { setBabelSettingsOfCSR, formatLogWithWrapper } = require('../../lib/helpers');
 const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
 const webpack = require('webpack');
@@ -35,7 +35,7 @@ module.exports = async ({ csrEntryList }) => {
   await iconfontBuild();
   await spritesBuild();
 
-  helpers.setBabelSettingsOfCSR(webpackCommonConfig);
+  setBabelSettingsOfCSR(webpackCommonConfig);
 
   const webpackConfig = {
     mode: env.prod,
@@ -116,7 +116,7 @@ module.exports = async ({ csrEntryList }) => {
       }
 
       const wrapperLogInfo = `${webappName} csr compile`;
-      helpers.formatLogWithWrapper(wrapperLogInfo, stats.toString());
+      formatLogWithWrapper(wrapperLogInfo, stats.toString());
 
       if (stats.hasErrors() || stats.hasWarnings()) {
         throw new Error(`${wrapperLogInfo} error!`);

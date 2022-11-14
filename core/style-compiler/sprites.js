@@ -2,7 +2,7 @@ const gulp = require('gulp');
 const spritesmith = require('gulp.spritesmith');
 const path = require('path');
 const globalConfig = require('../../config/global');
-const helpers = require('../../lib/helpers');
+const { log, getAllFilesByDir } = require('../../lib/helpers');
 
 module.exports = async () => {
   const { clientSrcDirPath, clientBuildDirPath, webappName } = global.ifeCliConstants;
@@ -14,18 +14,18 @@ module.exports = async () => {
   const spritesBuild = () =>
     new Promise((resolve, reject) => {
       // 判断是否有sprites需要处理
-      helpers.log('sprites build start');
-      const spritesFileList = helpers.getAllFilesByDir(spritesSrcDirPath).filter((filePath) => {
+      log('sprites build start');
+      const spritesFileList = getAllFilesByDir(spritesSrcDirPath).filter((filePath) => {
         return pngRegexp.test(filePath);
       });
 
       if (!spritesFileList.length) {
-        helpers.log('sprites dir is empty!');
+        log('sprites dir is empty!');
         resolve();
         return;
       }
 
-      helpers.log('spritesFileList: ', spritesFileList);
+      log('spritesFileList: ', spritesFileList);
       gulp
         .src(path.join(spritesSrcDirPath, '*.png'))
         .pipe(
@@ -40,11 +40,11 @@ module.exports = async () => {
         )
         .pipe(gulp.dest(`${spritesBuildDirPath}`))
         .on('error', (error) => {
-          helpers.log('sprites build error!');
+          log('sprites build error!');
           reject(error);
         })
         .on('end', () => {
-          helpers.log('sprites build end');
+          log('sprites build end');
           resolve();
         });
     });
