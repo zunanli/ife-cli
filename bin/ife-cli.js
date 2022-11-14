@@ -39,6 +39,8 @@ module.exports = async () => {
 
   const uploadFiles = await require(ssrCompilerFilePath)(ssrCompilerParams);
 
+  const buildSuccessfullyMsg = `${process.env.NODE_ENV} environment build successfully!`;
+
   if (isProdEnv && !local) {
     const { uid, pwd } = global.ifeCliParams;
     if (typeof uid !== 'string') {
@@ -53,7 +55,11 @@ module.exports = async () => {
 
     await require('../core/cos')(uploadFiles, uid, pwd);
 
+    helpers.log(buildSuccessfullyMsg);
     // 为了结束COS连接需要手动调用process.exit
     process.exit(0);
   }
+
+  helpers.log(buildSuccessfullyMsg);
+  return buildSuccessfullyMsg;
 };
