@@ -39,9 +39,8 @@ module.exports = async () => {
 
   const uploadFiles = await require(ssrCompilerFilePath)(ssrCompilerParams);
 
-  const buildSuccessfullyMsg = `${process.env.NODE_ENV} environment build successfully!`;
-
-  if (isProdEnv && !local) {
+  const isNeedUploadBuildFilesToCDN = isProdEnv && !local;
+  if (isNeedUploadBuildFilesToCDN) {
     const { uid, pwd } = global.ifeCliParams;
     if (typeof uid !== 'string') {
       log('param `-u` must be string!');
@@ -55,11 +54,14 @@ module.exports = async () => {
 
     await require('../core/cos')(uploadFiles, uid, pwd);
 
-    log(buildSuccessfullyMsg);
-    // 为了结束COS连接需要手动调用process.exit
-    process.exit(0);
+    setTimeout(() => {
+      // 为了结束COS连接需要手动调用process.exit(0)，调用间隔：3秒
+      process.exit(0);
+    }, 3000);
   }
 
+  const buildSuccessfullyMsg = `${process.env.NODE_ENV} environment build successfully!`;
   log(buildSuccessfullyMsg);
-  return buildSuccessfullyMsg;
+
+  return { code: 0, msg: buildSuccessfullyMsg, files: uploadFiles };
 };
