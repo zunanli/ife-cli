@@ -7,3 +7,5 @@ build
 *DS_Store
 .history
 .tmp
+mock
+coverage
