@@ -87,7 +87,14 @@ module.exports = function () {
 
   const ifeCliConstants = {};
   ifeCliConstants.webappDirPath = webappDirAbsolutePath;
-  ifeCliConstants.ifeCliNodeModulesDirPath = `${__dirname}/../../node_modules/`;
+  const webappNodeModulesPath = path.join(webappDirAbsolutePath, 'node_modules');
+  // 蓝盾流水线环境下ife-prod需要以`npm scripts`方式运行，确保ife-prod命令正常执行
+  const npmLifecycleScript = process.env.npm_lifecycle_script;
+  // 判断当前运行的命令为ife-prod且以`npm scripts`方式运行
+  const isIfeProdRunInNpmScript = typeof npmLifecycleScript === 'string' && npmLifecycleScript.startsWith('ife-prod');
+  ifeCliConstants.ifeCliNodeModulesDirPath = isIfeProdRunInNpmScript
+    ? webappNodeModulesPath
+    : `${__dirname}/../../node_modules/`;
   const clientDirPath = path.join(webappDirAbsolutePath, 'client');
   const serverDirPath = path.join(webappDirAbsolutePath, 'server');
   ifeCliConstants.clientDirPath = clientDirPath;
@@ -95,7 +102,7 @@ module.exports = function () {
   ifeCliConstants.serverSrcDirPath = path.join(serverDirPath, srcPrefix);
   ifeCliConstants.clientBuildDirPath = path.join(clientDirPath, buildPrefix);
   ifeCliConstants.serverBuildDirPath = path.join(serverDirPath, buildPrefix);
-  ifeCliConstants.webappNodeModulesPath = path.join(webappDirAbsolutePath, 'node_modules');
+  ifeCliConstants.webappNodeModulesPath = webappNodeModulesPath;
   ifeCliConstants.clientBuildDirPath = path.join(webappDirAbsolutePath, clientBuildPrefix);
   ifeCliConstants.webappName = webappName;
   ifeCliConstants.clientBuildPrefixWithWebappName = `${clientBuildPrefix}${webappName}`;

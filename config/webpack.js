@@ -1,3 +1,4 @@
+const path = require('path');
 const ImageMinimizerPlugin = require('image-minimizer-webpack-plugin');
 const globalConfig = require('./global');
 const { ifeCliNodeModulesDirPath } = global.ifeCliConstants;
@@ -26,13 +27,13 @@ module.exports = {
       cacheDirectory: true,
       presets: [
         [
-          `${ifeCliNodeModulesDirPath}@babel/preset-env`,
+          path.join(ifeCliNodeModulesDirPath, '@babel/preset-env'),
           {
             modules: false,
           },
         ],
-        `${ifeCliNodeModulesDirPath}@babel/preset-typescript`,
-        `${ifeCliNodeModulesDirPath}@babel/preset-react`,
+        path.join(ifeCliNodeModulesDirPath, '@babel/preset-typescript'),
+        path.join(ifeCliNodeModulesDirPath, '@babel/preset-react'),
       ],
       compact: false,
       plugins: [],
