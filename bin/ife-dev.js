@@ -1,14 +1,6 @@
 #!/usr/bin/env node
 
-const { log, checkIfeCliVersion, pullESLintCodeAndInstallNPMPackage } = require('../lib/helpers');
-// 进程级异常处理
-process.on('uncaughtException', (e) => {
-  log('uncaughtException', e);
-});
-
-process.on('unhandledRejection', (e) => {
-  log('unhandledRejection', e);
-});
+const { checkIfeCliVersion, pullESLintCodeAndInstallNPMPackage } = require('../lib/helpers');
 
 const globalConfig = require('../config/global');
 process.env.NODE_ENV = globalConfig.env.dev;
