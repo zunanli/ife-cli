@@ -18,7 +18,11 @@ module.exports = function () {
     process.exit(-1);
   }
 
-  const webappName = path.basename(webappDirAbsolutePath);
+  const webappName = require(path.join(webappDirPath, 'package.json')).name;
+  if (!webappName) {
+    log('package.json name is empty!');
+    process.exit(-1);
+  }
   // SSR模板目录在server/views目录下，静态资源目录在client目录
   const {
     ssrViewsSrcRelativePath,

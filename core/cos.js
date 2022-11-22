@@ -51,7 +51,7 @@ module.exports = async (uploadFiles, UID, PWD) => {
       filePath,
     });
     if (data && data.statusCode === 200) {
-      log(`上传 ${filePath} => ${cdnPath} 成功！耗时 ${Date.now() - startTime}ms `);
+      log(`上传 ${filePath} => ${globalConfig.cdnServer}${cdnPath} 成功！耗时 ${Date.now() - startTime}ms `);
       resultMap.push({
         [globalConfig.cdnServer + cdnPath]: filePath,
       });
