@@ -18,7 +18,7 @@ module.exports = function () {
     process.exit(-1);
   }
 
-  const webappName = require(path.join(webappDirPath, 'package.json')).name;
+  const webappName = path.basename(require(path.join(webappDirPath, 'package.json')).name);
   if (!webappName) {
     log('package.json name is empty!');
     process.exit(-1);
