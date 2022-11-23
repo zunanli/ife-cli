@@ -30,12 +30,12 @@ const readyForMock = async () => {
 
     // Mock commander参数逻辑
     const helpers = require('../lib/helpers');
-    jest.spyOn(helpers, 'setIfeCliParams').mockImplementation(() => {});
+    jest.spyOn(helpers, 'setIfeCliParams').mockImplementation(() => Promise.resolve());
 
     // Mock imagemin插件
     jest.mock('image-minimizer-webpack-plugin', () => {
       return function () {
-        return () => {};
+        return () => Promise.resolve();
       };
     });
 
