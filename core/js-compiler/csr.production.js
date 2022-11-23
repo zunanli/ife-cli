@@ -1,5 +1,5 @@
 const path = require('path');
-const { setBabelSettingsOfCSR, formatLogWithWrapper } = require('../../lib/helpers');
+const { log, setBabelSettingsOfCSR, formatLogWithWrapper } = require('../../lib/helpers');
 const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
 const webpack = require('webpack');
@@ -129,7 +129,7 @@ module.exports = async ({ csrEntryList }) => {
 
         const csrAssets = Object.keys(stats.compilation.assets);
 
-        console.log(csrAssets);
+        log(csrAssets);
 
         // 生成静态资源映射表
         const csrEntryFileRelativePathList = csrAssets.filter(
