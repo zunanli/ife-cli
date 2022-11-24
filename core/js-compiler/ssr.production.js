@@ -148,6 +148,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
 
       const uploadFiles = [];
       const ssrAssets = Object.keys(stats.compilation.assets);
+      log('webpack assets: ', ssrAssets);
 
       // 生成静态资源映射表
       const ssrAssetFileRelativePathList = ssrAssets.filter(
