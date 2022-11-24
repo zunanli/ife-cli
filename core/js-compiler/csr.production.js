@@ -129,7 +129,6 @@ module.exports = async ({ csrEntryList }) => {
         }
 
         const csrAssets = Object.keys(stats.compilation.assets);
-
         log(csrAssets);
 
         // 生成静态资源映射表
