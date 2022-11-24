@@ -129,7 +129,7 @@ module.exports = async ({ csrEntryList }) => {
         }
 
         const csrAssets = Object.keys(stats.compilation.assets);
-        log(csrAssets);
+        log('webpack assets: ', csrAssets);
 
         // 生成静态资源映射表
         const csrEntryFileRelativePathList = csrAssets.filter(
