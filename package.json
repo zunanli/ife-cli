@@ -4,7 +4,8 @@
   "description": "ife团队自动化构建工具(development与production环境)",
   "scripts": {
     "test": "jest --coverage --coverageDirectory ./test/coverage --runInBand",
-    "prepublishOnly": "npm run test"
+    "prepublishOnly": "npm run test",
+    "postinstall": "husky install"
   },
   "bin": {
     "ife-dev": "bin/ife-dev.js",
@@ -36,25 +37,37 @@
   "author": "mopduan",
   "license": "ISC",
   "dependencies": {
-    "fancy-log": "2.0.0",
-    "jest": "29.3.1",
     "@babel/core": "7.19.6",
     "@babel/plugin-proposal-decorators": "7.19.6",
     "@babel/preset-env": "7.19.4",
     "@babel/preset-react": "7.18.6",
     "@babel/preset-typescript": "7.18.6",
     "@pmmmwh/react-refresh-webpack-plugin": "0.5.9",
+    "@tencent/cosapi": "2.8.4",
+    "@tencent/rainbow-node-sdk": "0.2.60",
     "babel-loader": "8.2.5",
     "case-sensitive-paths-webpack-plugin": "2.4.0",
+    "cheerio": "1.0.0-rc.12",
     "chokidar": "3.5.3",
     "commander": "9.4.1",
-    "del": "6.1.1",
     "compile-template": "0.3.1",
+    "cors": "2.8.5",
     "css-loader": "6.7.1",
+    "del": "6.1.1",
+    "download": "8.0.0",
     "express": "4.18.2",
+    "fancy-log": "2.0.0",
+    "fast-extract": "0.4.8",
+    "fs-extra": "10.1.0",
+    "got": "11.8.5",
     "gulp": "4.0.2",
     "gulp.spritesmith": "6.13.0",
     "ife-svgtofont": "3.17.9",
+    "image-minimizer-webpack-plugin": "3.8.1",
+    "imagemin": "8.0.1",
+    "imagemin-jpegtran": "7.0.0",
+    "imagemin-optipng": "8.0.0",
+    "jest": "29.3.1",
     "lodash": "4.17.21",
     "once": "1.4.0",
     "open": "8.4.0",
@@ -66,24 +79,12 @@
     "sass-loader": "13.1.0",
     "semver": "7.3.8",
     "serve-static": "1.15.0",
-    "cors": "2.8.5",
     "socket.io": "4.5.3",
     "string-replace-loader": "3.1.0",
     "style-loader": "3.3.1",
     "webpack": "5.75.0",
     "webpack-dev-server": "4.11.1",
-    "webpack-node-externals": "3.0.0",
-    "image-minimizer-webpack-plugin": "3.8.1",
-    "imagemin": "8.0.1",
-    "imagemin-jpegtran": "7.0.0",
-    "imagemin-optipng": "8.0.0",
-    "got": "11.8.5",
-    "download": "8.0.0",
-    "fast-extract": "0.4.8",
-    "fs-extra": "10.1.0",
-    "cheerio": "1.0.0-rc.12",
-    "@tencent/cosapi": "2.8.4",
-    "@tencent/rainbow-node-sdk": "0.2.60"
+    "webpack-node-externals": "3.0.0"
   },
   "devDependencies": {
     "@commitlint/cli": "17.0.3",
@@ -98,16 +99,9 @@
       "@commitlint/config-conventional"
     ]
   },
-  "husky": {
-    "hooks": {
-      "pre-commit": "lint-staged",
-      "commit-msg": "commitlint -E HUSKY_GIT_PARAMS"
-    }
-  },
   "lint-staged": {
     "*{.ts,.tsx,.js,.jsx}": [
-      "eslint --ignore-path /usr/local/eslint/.eslintignore --config /usr/local/eslint/.eslintrc.js --ext .tsx,.ts,.js,.jsx --fix *.js *.ts src server client",
-      "prettier --write"
+      "eslint --config /usr/local/eslint/.eslintrc.js"
     ]
   },
   "jest": {
