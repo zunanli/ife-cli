@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-const { checkIfeCliVersion, pullESLintCodeAndInstallNPMPackage, huskyInstall } = require('../lib/helpers');
+const { checkIfeCliVersion, pullESLintCodeAndInstallNPMPackage } = require('../lib/helpers');
 
 const globalConfig = require('../config/global');
 process.env.NODE_ENV = globalConfig.env.dev;
@@ -16,11 +16,4 @@ setInterval(() => {
   pullESLintCodeAndInstallNPMPackage();
 }, 3600000);
 
-const init = async () => {
-  // dev启动的时候先安装husky
-  await huskyInstall();
-
-  await require('./ife-cli')();
-};
-
-init();
+require('./ife-cli')();

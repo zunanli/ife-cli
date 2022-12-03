@@ -1,12 +1,18 @@
 const globalConfig = require('../config/global');
 const scanner = require('../core/js-compiler/scanner');
-const { nodeVersionCheck, setIfeCliParams, log } = require('../lib/helpers');
+const { nodeVersionCheck, setIfeCliParams, log, huskyInstall } = require('../lib/helpers');
 const delAsync = require('del');
+const packageConfig = require('../package.json');
 
 module.exports = async () => {
   nodeVersionCheck();
   setIfeCliParams();
-  const { local } = global.ifeCliParams;
+  const { local, webappDirPath } = global.ifeCliParams;
+  const isIfeDev = require.main.filename.endsWith(packageConfig.bin['ife-dev']);
+  // ife-dev启动的时候先强制安装husky
+  if (isIfeDev) {
+    await huskyInstall(webappDirPath);
+  }
   const { csrEntryList, ssrEntryList } = scanner();
   const { env, clientBuildPrefix, serverBuildPrefix } = globalConfig;
   const { clientBuildDirPath, serverBuildDirPath } = global.ifeCliConstants;
