@@ -40,7 +40,6 @@ module.exports = async (uploadFiles, UID, PWD) => {
     },
   });
 
-  const resultMap = [];
   for (const uploadFileItem of uploadFiles) {
     const [cdnPath, filePath] = Object.entries(uploadFileItem)[0];
     const startTime = Date.now();
@@ -50,14 +49,10 @@ module.exports = async (uploadFiles, UID, PWD) => {
       bucket: BUCKETNAME,
       filePath,
     });
-    if (data && data.statusCode === 200) {
-      log(`上传 ${filePath} => ${globalConfig.cdnServer}${cdnPath} 成功！耗时 ${Date.now() - startTime}ms `);
-      resultMap.push({
-        [globalConfig.cdnServer + cdnPath]: filePath,
-      });
-    } else {
+    if (!(data && data.statusCode === 200)) {
       throw new Error(`上传出错 ${filePath} => ${cdnPath}`);
     }
+    log(`上传 ${filePath} => ${globalConfig.cdnServer}${cdnPath} 成功！耗时 ${Date.now() - startTime}ms `);
   }
   log('上传完成');
 };
