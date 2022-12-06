@@ -116,12 +116,10 @@ module.exports = async ({ csrEntryList }) => {
       }
 
       const wrapperLogInfo = `${webappName} csr compile`;
-
+      formatLogWithWrapper(wrapperLogInfo, stats.toString());
       if (stats.hasErrors() || stats.hasWarnings()) {
         throw new Error(`${wrapperLogInfo} error!`);
       }
-
-      formatLogWithWrapper(wrapperLogInfo, stats.toString());
 
       compiler.close((err) => {
         if (err) {
