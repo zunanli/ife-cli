@@ -2,7 +2,7 @@ const gulp = require('gulp');
 const spritesmith = require('gulp.spritesmith');
 const path = require('path');
 const globalConfig = require('../../config/global');
-const { log, getAllFilesByDir } = require('../../lib/helpers');
+const { log, getAllFilesByDir, checkFileIsExists } = require('../../lib/helpers');
 
 module.exports = async () => {
   const { clientSrcDirPath, clientBuildDirPath, webappName } = global.ifeCliConstants;
@@ -10,6 +10,13 @@ module.exports = async () => {
   const spritesRelativePath = 'assets/sprites/';
   const spritesSrcDirPath = path.join(clientSrcDirPath, spritesRelativePath);
   const spritesBuildDirPath = path.join(clientBuildDirPath, webappName, spritesRelativePath);
+
+  // 判断iconfont目录是否存在
+  const spritesDirExists = await checkFileIsExists(spritesSrcDirPath);
+  if (!spritesDirExists) {
+    log('sprites dir is not exists!');
+    return;
+  }
 
   const spritesBuild = () =>
     new Promise((resolve, reject) => {
