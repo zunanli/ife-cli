@@ -14,7 +14,7 @@ module.exports = async () => {
   // 判断sprites目录是否存在
   const spritesDirExists = checkFilePathIsExists(spritesSrcDirPath);
   if (!spritesDirExists) {
-    log(`no such file or directory, open: ${spritesSrcDirPath}`);
+    log(`no such file or directory, open: '${spritesSrcDirPath}'`);
     return;
   }
 
