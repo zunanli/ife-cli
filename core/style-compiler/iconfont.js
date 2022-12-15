@@ -12,7 +12,6 @@ module.exports = async () => {
     // 判断iconfont目录是否存在
     const iconfontDirExists = checkFilePathIsExists(iconfontSrcDirPath);
     if (!iconfontDirExists) {
-      log(`no such file or directory, open: '${iconfontSrcDirPath}'`);
       resolve();
       return;
     }
