@@ -8,11 +8,17 @@ module.exports = async () => {
   nodeVersionCheck();
   setIfeCliParams();
   const { local, webappDirPath } = global.ifeCliParams;
+  if (!webappDirPath) {
+    log('param `-w` is empty!');
+    process.exit(-1);
+  }
+
   const isIfeDev = require.main.filename.endsWith(packageConfig.bin['ife-dev']);
   // ife-dev启动的时候先强制安装husky
   if (isIfeDev) {
     await huskyInstall(webappDirPath);
   }
+
   const { csrEntryList, ssrEntryList } = scanner();
   const { env, clientBuildPrefix, serverBuildPrefix } = globalConfig;
   const { clientBuildDirPath, serverBuildDirPath } = global.ifeCliConstants;

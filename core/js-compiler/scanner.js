@@ -4,14 +4,8 @@ const { log, getAllFilesByDir, getScriptElements } = require('../../lib/helpers'
 const globalConfig = require('../../config/global');
 const { buildPrefix } = require('../../config/global');
 
-module.exports = function () {
+module.exports = () => {
   const { webappDirPath } = global.ifeCliParams;
-
-  if (!webappDirPath) {
-    log('param `-w` is empty!');
-    process.exit(-1);
-  }
-
   const webappDirAbsolutePath = path.resolve(webappDirPath);
   if (!fs.existsSync(webappDirAbsolutePath)) {
     log(`can't find the webapp directory path: ${webappDirAbsolutePath}`);
@@ -23,7 +17,7 @@ module.exports = function () {
     log('package.json name is empty!');
     process.exit(-1);
   }
-  // SSR模板目录在server/views目录下，静态资源目录在client目录
+  // SSR模板目录在server/src/views目录下，JS/CSS/图片/Iconfont等静态资源文件在client目录下
   const {
     ssrViewsSrcRelativePath,
     ssrViewsBuildRelativePath,
@@ -55,9 +49,7 @@ module.exports = function () {
 
     // 一定要仔细阅读此处路径key与value的配置细节
     ssrEntryList[ssrEntryKey] = `./${ssrViewsSrcRelativePath}${ssrEntryRelativePath}`;
-
     const ssrTemplateContent = fs.readFileSync(ssrEntryFilePath).toString();
-
     const csrScriptList = getScriptElements(ssrTemplateContent);
 
     for (const csrScriptListItem of csrScriptList) {
