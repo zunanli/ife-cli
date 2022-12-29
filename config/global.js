@@ -21,6 +21,10 @@ const globalConfig = {
   pngRegexp: /\.png$/,
   logSplitStr: '****************',
   cdnServer: '//ife.gtimg.com/',
+  runAppCommandList: {
+    setEnv: `export NODE_ENV=${process.env.NODE_ENV || 'development'}`,
+    start: 'node ./server/build/app.js',
+  },
 };
 
 globalConfig.jsExtensionRegexp = new RegExp(`(${globalConfig.jsExtensionList.join('|')})$`);

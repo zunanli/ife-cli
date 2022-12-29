@@ -1,27 +1,34 @@
 const globalConfig = require('../config/global');
 const scanner = require('../core/js-compiler/scanner');
-const { nodeVersionCheck, setIfeCliParams, log, huskyInstall } = require('../lib/helpers');
+const {
+  nodeVersionCheck,
+  setIfeCliParams,
+  log,
+  huskyInstall,
+  runApp,
+  killApp,
+  buildHtmlFile,
+} = require('../lib/helpers');
 const delAsync = require('del');
 const packageConfig = require('../package.json');
 
 module.exports = async () => {
   nodeVersionCheck();
   setIfeCliParams();
-  const { local, webappDirPath } = global.ifeCliParams;
+  const { local, webappDirPath, outputHtmlFile } = global.ifeCliParams;
   if (!webappDirPath) {
     log('param `-w` is empty!');
     process.exit(-1);
   }
 
+  const { csrEntryList, ssrEntryList } = scanner();
+  const { webappDirAbsolutePath, clientBuildDirPath, serverBuildDirPath } = global.ifeCliConstants;
   const isIfeDev = require.main.filename.endsWith(packageConfig.bin['ife-dev']);
   // ife-dev启动的时候先强制安装husky
   if (isIfeDev) {
-    await huskyInstall(webappDirPath);
+    await huskyInstall(webappDirAbsolutePath);
   }
-
-  const { csrEntryList, ssrEntryList } = scanner();
-  const { env, clientBuildPrefix, serverBuildPrefix } = globalConfig;
-  const { clientBuildDirPath, serverBuildDirPath } = global.ifeCliConstants;
+  const { clientBuildPrefix, serverBuildPrefix } = globalConfig;
 
   log('env:', process.env.NODE_ENV);
   log(`clean: ${clientBuildPrefix} ${serverBuildPrefix}`);
@@ -41,7 +48,7 @@ module.exports = async () => {
     ssrEntryList,
   };
 
-  const isProdEnv = process.env.NODE_ENV === env.prod;
+  const isProdEnv = process.env.NODE_ENV === globalConfig.env.prod;
   if (isProdEnv) {
     // production环境下csrEntryFileRelativePathList才会有值
     ssrCompilerParams.csrEntryFileRelativePathList = csrAssets.csrEntryFileRelativePathList;
@@ -52,7 +59,8 @@ module.exports = async () => {
   const uploadFiles = await require(ssrCompilerFilePath)(ssrCompilerParams);
 
   const isNeedUploadBuildFilesToCDN = isProdEnv && !local;
-  if (isNeedUploadBuildFilesToCDN) {
+  // 纯静态项目无需上传静态资源文件至CDN
+  if (isNeedUploadBuildFilesToCDN && !outputHtmlFile) {
     const { uid, pwd } = global.ifeCliParams;
     if (typeof uid !== 'string') {
       log('param `-u` must be string!');
@@ -73,7 +81,16 @@ module.exports = async () => {
   }
 
   const buildSuccessfullyMsg = `${process.env.NODE_ENV} environment build successfully!`;
-  log(buildSuccessfullyMsg);
 
-  return { code: 0, msg: buildSuccessfullyMsg, files: uploadFiles };
+  if (isProdEnv && outputHtmlFile) {
+    runApp(webappDirAbsolutePath, async () => {
+      await buildHtmlFile();
+      log(`[build html file]${buildSuccessfullyMsg}`);
+      killApp();
+    });
+  } else {
+    const buildSuccessfullyMsg = `${process.env.NODE_ENV} environment build successfully!`;
+    log(buildSuccessfullyMsg);
+    return { code: 0, msg: buildSuccessfullyMsg, files: uploadFiles };
+  }
 };

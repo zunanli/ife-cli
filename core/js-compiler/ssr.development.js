@@ -11,7 +11,7 @@ const openOnce = once(open);
 
 module.exports = ({ ssrEntryList }) => {
   const {
-    webappDirPath,
+    webappDirAbsolutePath,
     ifeCliNodeModulesDirPath,
     clientSrcDirPath,
     serverSrcDirPath,
@@ -76,7 +76,7 @@ module.exports = ({ ssrEntryList }) => {
   const webpackConfig = {
     mode: env.dev,
     devtool: 'source-map',
-    context: webappDirPath,
+    context: webappDirAbsolutePath,
     entry: ssrEntryList,
     cache: true,
     resolve: {
@@ -92,7 +92,7 @@ module.exports = ({ ssrEntryList }) => {
     },
     plugins: [new CaseSensitivePathsPlugin()],
     output: {
-      path: webappDirPath,
+      path: webappDirAbsolutePath,
       filename: '[name].js',
       assetModuleFilename: `${criticialCssAssetsBuildPrefix}${webappName}/assets/[name][ext]`,
       chunkFilename: `${serverBuildPrefix}[name].chunk.js`,
@@ -126,16 +126,15 @@ module.exports = ({ ssrEntryList }) => {
     const app = express();
     const cors = require('cors');
 
-    const ssrclientBuildDirPath = path.join(webappDirPath);
     app.use(cors());
-    app.use(serveStatic(path.join(ssrclientBuildDirPath)));
+    app.use(serveStatic(webappDirAbsolutePath));
     app.listen(ssrStaticServerPort);
   });
 
-  const appPort = require(path.join(webappDirPath, 'package.json')).port;
+  const appPort = require(path.join(webappDirAbsolutePath, 'package.json')).port;
   const restartServer = () => {
     log('server dir has changed, now restart app.js');
-    runApp(webappDirPath, () => {
+    runApp(webappDirAbsolutePath, () => {
       openOnce(`http://127.0.0.1:${appPort}`);
 
       // 必须要等待SSR构建完成后才触发刷新页面操作

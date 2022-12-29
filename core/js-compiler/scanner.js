@@ -82,7 +82,7 @@ module.exports = () => {
   }
 
   const ifeCliConstants = {};
-  ifeCliConstants.webappDirPath = webappDirAbsolutePath;
+  ifeCliConstants.webappDirAbsolutePath = webappDirAbsolutePath;
   const webappNodeModulesPath = path.join(webappDirAbsolutePath, 'node_modules');
   // 蓝盾流水线环境下ife-prod需要以`npm scripts`方式运行，确保ife-prod命令正常执行
   const npmLifecycleScript = process.env.npm_lifecycle_script;

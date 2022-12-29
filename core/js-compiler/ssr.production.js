@@ -9,7 +9,7 @@ const webpackCommonConfig = require('../../config/webpack');
 
 module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRelativePathList }) => {
   const {
-    webappDirPath,
+    webappDirAbsolutePath,
     ifeCliNodeModulesDirPath,
     clientSrcDirPath,
     serverSrcDirPath,
@@ -58,17 +58,23 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
       loader: 'string-replace-loader',
       options: {
         search: clientScriptSRCRegexp,
-        replace(match, relativePathWithoutExt, ext) {
+        replace(match, relativePathWithoutExt) {
           for (const assetFileRelativePath of csrEntryFileRelativePathList) {
             const csrEntryCDNPrefix = `${clientBuildPrefix}${webappName}/`;
             const isLegalRelativePath = assetFileRelativePath.startsWith(
               `${csrEntryCDNPrefix}${relativePathWithoutExt}`,
             );
-            const hasExt = typeof ext !== 'undefined';
 
-            if (isLegalRelativePath && hasExt) {
-              return `crossOrigin="anonymous" src="${cdnServer}${assetFileRelativePath}"`;
+            if (!isLegalRelativePath) {
+              continue;
             }
+
+            const { outputHtmlFile } = global.ifeCliParams;
+            if (outputHtmlFile) {
+              return `src="${assetFileRelativePath}"`;
+            }
+
+            return `crossOrigin="anonymous" src="${cdnServer}${assetFileRelativePath}"`;
           }
 
           return match;
@@ -80,7 +86,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
   const webpackConfig = {
     mode: env.prod,
     devtool: 'source-map',
-    context: webappDirPath,
+    context: webappDirAbsolutePath,
     entry: ssrEntryList,
     cache: true,
     resolve: {
@@ -96,7 +102,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     },
     plugins: [new CaseSensitivePathsPlugin()],
     output: {
-      path: webappDirPath,
+      path: webappDirAbsolutePath,
       filename: '[name].js',
       chunkFilename: `${serverBuildPrefix}[name].chunk.js`,
       assetModuleFilename: `${criticialCssAssetsBuildPrefix}${webappName}/assets/[name]_[contenthash:${assetFileHashLength}][ext]`,
@@ -158,7 +164,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
       assetFileRelativePathList.forEach((csrAssetFileRelativePath) => {
         const uploadFile = {};
         const cdnPath = `/${csrAssetFileRelativePath}`;
-        uploadFile[cdnPath] = path.join(webappDirPath, csrAssetFileRelativePath);
+        uploadFile[cdnPath] = path.join(webappDirAbsolutePath, csrAssetFileRelativePath);
         uploadFiles.push(uploadFile);
       });
 

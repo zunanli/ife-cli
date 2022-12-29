@@ -15,7 +15,7 @@ module.exports = async ({ csrEntryList }) => {
   startSSRLiveReloadWSServer();
 
   const {
-    webappDirPath,
+    webappDirAbsolutePath,
     ifeCliNodeModulesDirPath,
     clientSrcDirPath,
     clientBuildDirPath,
@@ -48,10 +48,10 @@ module.exports = async ({ csrEntryList }) => {
   const webpackConfig = {
     mode: env.dev,
     devtool: 'inline-source-map',
-    context: webappDirPath,
+    context: webappDirAbsolutePath,
     entry: csrEntryList,
     output: {
-      path: webappDirPath,
+      path: webappDirAbsolutePath,
       filename: '[name].js',
       assetModuleFilename: `${clientBuildPrefixWithWebappName}/assets/[name][ext]`,
       chunkFilename: `${clientBuildPrefixWithWebappName}/[name].chunk.js`,
@@ -83,10 +83,10 @@ module.exports = async ({ csrEntryList }) => {
       new CaseSensitivePathsPlugin(),
       new webpack.BannerPlugin({
         banner: () => {
-          const autorefreshHTMLRender = compileTemplate(
+          const autorefreshHtmlRender = compileTemplate(
             fs.readFileSync(`${__dirname}/template/ssrlivereload.tpl`).toString(),
           );
-          return autorefreshHTMLRender({ port: liveReloadPort });
+          return autorefreshHtmlRender({ port: liveReloadPort });
         },
         raw: true,
         entryOnly: true,

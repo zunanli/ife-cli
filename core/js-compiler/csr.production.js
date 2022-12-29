@@ -10,7 +10,7 @@ const spritesBuild = require('../style-compiler/sprites');
 
 module.exports = async ({ csrEntryList }) => {
   const {
-    webappDirPath,
+    webappDirAbsolutePath,
     ifeCliNodeModulesDirPath,
     clientSrcDirPath,
     clientBuildDirPath,
@@ -40,10 +40,10 @@ module.exports = async ({ csrEntryList }) => {
   const webpackConfig = {
     mode: env.prod,
     devtool: 'source-map',
-    context: webappDirPath,
+    context: webappDirAbsolutePath,
     entry: csrEntryList,
     output: {
-      path: webappDirPath,
+      path: webappDirAbsolutePath,
       crossOriginLoading: 'anonymous',
       filename: `${assetFileNamePrefix}.js`,
       hashFunction: 'sha256',
@@ -105,6 +105,13 @@ module.exports = async ({ csrEntryList }) => {
       modules: [ifeCliNodeModulesDirPath],
     },
   };
+
+  const { outputHtmlFile } = global.ifeCliParams;
+  if (outputHtmlFile) {
+    webpackConfig.devtool = false;
+    webpackConfig.externals = {};
+    webpackConfig.output.publicPath = 'auto';
+  }
 
   const compiler = webpack(webpackConfig);
 
