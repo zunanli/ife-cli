@@ -21,15 +21,17 @@ module.exports = () => {
   const {
     ssrViewsSrcRelativePath,
     ssrViewsBuildRelativePath,
-    serverSrcPrefix,
+    serverSrcDirName,
     serverBuildPrefix,
     appEntryFileName,
     jsExtensionRegexp,
     clientSrcResourcePrefix,
     clientBuildPrefix,
-    clientSrcPrefix,
+    clientSrcDirName,
     srcPrefix,
   } = globalConfig;
+  const srcDirPath = path.join(webappDirAbsolutePath, srcPrefix);
+  const serverSrcDirPath = path.join(srcDirPath, serverSrcDirName);
   const ssrViewsSrcPath = path.join(webappDirAbsolutePath, ssrViewsSrcRelativePath);
   const csrEntryList = {};
   const ssrEntryList = {};
@@ -63,20 +65,19 @@ module.exports = () => {
       const csrEntryRelativePathObj = path.parse(csrEntryRelativePath);
       const csrEntryRelativePathWithoutExt = path.join(csrEntryRelativePathObj.dir, csrEntryRelativePathObj.name);
       const csrEntryKey = `${clientBuildPrefix}${webappName}/${csrEntryRelativePathWithoutExt}`;
-      csrEntryList[csrEntryKey] = `./${clientSrcPrefix}${csrEntryRelativePath}`;
+      csrEntryList[csrEntryKey] = `./${srcPrefix}${clientSrcDirName}/${csrEntryRelativePath}`;
     }
   }
 
   // app.js加入SSR构建
   for (const jsExtensionListItem of globalConfig.jsExtensionList) {
-    const serverSrcDirPath = path.join(webappDirAbsolutePath, serverSrcPrefix);
-    const appEntryFilePathWithoutExt = `${serverSrcDirPath}${appEntryFileName}`;
+    const appEntryFilePathWithoutExt = `${serverSrcDirPath}/${appEntryFileName}`;
     const appEntryFilePath = `${appEntryFilePathWithoutExt}${jsExtensionListItem}`;
 
     if (fs.existsSync(appEntryFilePath)) {
       ssrEntryList[
         path.join(serverBuildPrefix, appEntryFileName)
-      ] = `./${serverSrcPrefix}${appEntryFileName}${jsExtensionListItem}`;
+      ] = `./${srcPrefix}${serverSrcDirName}/${appEntryFileName}${jsExtensionListItem}`;
       break;
     }
   }
@@ -91,13 +92,10 @@ module.exports = () => {
   ifeCliConstants.ifeCliNodeModulesDirPath = isIfeProdRunInNpmScript
     ? webappNodeModulesPath
     : `${__dirname}/../../node_modules/`;
-  const clientDirPath = path.join(webappDirAbsolutePath, 'client');
-  const serverDirPath = path.join(webappDirAbsolutePath, 'server');
-  ifeCliConstants.clientDirPath = clientDirPath;
-  ifeCliConstants.clientSrcDirPath = path.join(clientDirPath, srcPrefix);
-  ifeCliConstants.serverSrcDirPath = path.join(serverDirPath, srcPrefix);
-  ifeCliConstants.clientBuildDirPath = path.join(clientDirPath, buildPrefix);
-  ifeCliConstants.serverBuildDirPath = path.join(serverDirPath, buildPrefix);
+  ifeCliConstants.clientSrcDirPath = path.join(srcDirPath, clientSrcDirName);
+  ifeCliConstants.serverSrcDirPath = serverSrcDirPath;
+  ifeCliConstants.clientBuildDirPath = path.join(srcDirPath, buildPrefix);
+  ifeCliConstants.serverBuildDirPath = path.join(srcDirPath, buildPrefix);
   ifeCliConstants.webappNodeModulesPath = webappNodeModulesPath;
   ifeCliConstants.clientBuildDirPath = path.join(webappDirAbsolutePath, clientBuildPrefix);
   ifeCliConstants.webappName = webappName;
