@@ -77,6 +77,7 @@ module.exports = {
     },
   }),
   clientScriptSRCRegexp: new RegExp(`src="${clientSrcResourcePrefix}(.+/main)(${jsExtensionList.join('|')})"`, 'ig'),
+  headerLabelRegexp: /<\/head>/i,
   assetFileHashLength: 7,
   webpackDevServerPort: 9989,
 };

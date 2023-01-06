@@ -33,6 +33,7 @@ module.exports = ({ ssrEntryList }) => {
     styleCommonLoader,
     babelSettings,
     clientScriptSRCRegexp,
+    headerLabelRegexp,
     ssrTarget,
     webpackDevServerPort,
   } = webpackCommonConfig;
@@ -58,17 +59,26 @@ module.exports = ({ ssrEntryList }) => {
       test: jsExtensionRegexp,
       loader: 'string-replace-loader',
       options: {
-        search: clientScriptSRCRegexp,
-        replace(match, relativePathWithoutExt, ext) {
-          const hasRelativePathWithoutExt = typeof relativePathWithoutExt !== 'undefined';
-          const hasExt = typeof ext !== 'undefined';
-
-          if (hasRelativePathWithoutExt && hasExt) {
-            return `crossOrigin="anonymous" src="http://127.0.0.1:${webpackDevServerPort}/${clientBuildPrefix}${webappName}/${relativePathWithoutExt}.js"`;
-          }
-
-          return match;
-        },
+        multiple: [
+          {
+            search: clientScriptSRCRegexp,
+            replace(match, relativePathWithoutExt, ext) {
+              const hasRelativePathWithoutExt = typeof relativePathWithoutExt !== 'undefined';
+              const hasExt = typeof ext !== 'undefined';
+              if (hasRelativePathWithoutExt && hasExt) {
+                return `crossOrigin="anonymous" src="http://127.0.0.1:${webpackDevServerPort}/${clientBuildPrefix}${webappName}/${relativePathWithoutExt}.js"`;
+              }
+              return match;
+            },
+          },
+          {
+            search: headerLabelRegexp,
+            replace(match) {
+              // 开发环境注入vconsole
+              return `<script src="//ife.gtimg.com/js/lib/vconsole/3.15.0/vconsole.min.js"></script> ${match}`;
+            },
+          },
+        ],
       },
     },
   ];
