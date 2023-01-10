@@ -95,8 +95,8 @@ module.exports = async ({ csrEntryList }) => {
     performance: {
       // CSR资源体积安全拦截机制，默认值：maxAssetSize:250k maxEntrypointSize:250k
       hints: 'error',
-      maxAssetSize: projectWebpackConfig.performance.maxAssetSize || 250000,
-      maxEntrypointSize: projectWebpackConfig.performance.maxEntrypointSize || 250000,
+      maxAssetSize: projectWebpackConfig.performance?.maxAssetSize || 250000,
+      maxEntrypointSize: projectWebpackConfig.performance?.maxEntrypointSize || 250000,
     },
     target: csrTarget,
     cache: true,
