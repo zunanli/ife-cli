@@ -8,12 +8,15 @@ const {
   runApp,
   killApp,
   buildHtmlFile,
+  checkDependenciesIsLocked,
 } = require('../lib/helpers');
 const delAsync = require('del');
 const packageConfig = require('../package.json');
 
 module.exports = async () => {
   nodeVersionCheck();
+  // 检查npm依赖包版本号是否固定
+  checkDependenciesIsLocked();
   setIfeCliParams();
   const { local, webappDirPath, outputHtmlFile } = global.ifeCliParams;
   if (!webappDirPath) {
