@@ -1,5 +1,5 @@
 const path = require('path');
-const { log, setBabelSettingsOfCSR, formatLogWithWrapper } = require('../../lib/helpers');
+const { log, setBabelSettingsOfCSR, formatLogWithWrapper, getProjectWebpackConfig } = require('../../lib/helpers');
 const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
 const webpack = require('webpack');
@@ -36,6 +36,8 @@ module.exports = async ({ csrEntryList }) => {
   await spritesBuild();
 
   setBabelSettingsOfCSR(webpackCommonConfig);
+  // 获取项目webpack特有配置
+  const projectWebpackConfig = getProjectWebpackConfig();
 
   const webpackConfig = {
     mode: env.prod,
@@ -90,7 +92,12 @@ module.exports = async ({ csrEntryList }) => {
       ],
     },
     plugins: [new CaseSensitivePathsPlugin()],
-    performance: {},
+    performance: {
+      // CSR资源体积安全拦截机制，默认值：maxAssetSize:250k maxEntrypointSize:250k
+      hints: 'error',
+      maxAssetSize: projectWebpackConfig.performance.maxAssetSize || 250000,
+      maxEntrypointSize: projectWebpackConfig.performance.maxEntrypointSize || 250000,
+    },
     target: csrTarget,
     cache: true,
     resolve: {
