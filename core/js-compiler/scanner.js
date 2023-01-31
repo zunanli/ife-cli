@@ -85,11 +85,8 @@ module.exports = () => {
   const ifeCliConstants = {};
   ifeCliConstants.webappDirAbsolutePath = webappDirAbsolutePath;
   const webappNodeModulesPath = path.join(webappDirAbsolutePath, 'node_modules');
-  // 蓝盾流水线环境下ife-prod需要以`npm scripts`方式运行，确保ife-prod命令正常执行
-  const npmLifecycleScript = process.env.npm_lifecycle_script;
-  // 判断当前运行的命令为ife-prod且以`npm scripts`方式运行
-  const isIfeProdRunInNpmScript = typeof npmLifecycleScript === 'string' && npmLifecycleScript.startsWith('ife-prod');
-  ifeCliConstants.ifeCliNodeModulesDirPath = isIfeProdRunInNpmScript
+  // 蓝盾流水线环境特别说明：ife-cli会在业务工程目录下安装
+  ifeCliConstants.ifeCliNodeModulesDirPath = process.env.BK_CI_PIPELINE_ID
     ? webappNodeModulesPath
     : `${__dirname}/../../node_modules/`;
   ifeCliConstants.clientSrcDirPath = path.join(srcDirPath, clientSrcDirName);
