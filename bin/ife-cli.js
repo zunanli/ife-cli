@@ -41,12 +41,12 @@ module.exports = async () => {
   log('ssr entry list:', ssrEntryList);
   log('csr entry list:', csrEntryList);
 
-  const csrCompilerFilePath = `../core/js-compiler/csr.${process.env.NODE_ENV}`;
+  const csrCompilerFilePath = `../core/js-compiler/csr-${process.env.NODE_ENV}`;
   const csrAssets = await require(csrCompilerFilePath)({
     csrEntryList,
   });
 
-  const ssrCompilerFilePath = `../core/js-compiler/ssr.${process.env.NODE_ENV}`;
+  const ssrCompilerFilePath = `../core/js-compiler/ssr-${process.env.NODE_ENV}`;
   const ssrCompilerParams = {
     ssrEntryList,
   };
