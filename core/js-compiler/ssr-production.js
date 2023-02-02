@@ -36,6 +36,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     assetFileHashLength,
     ssrTarget,
   } = webpackCommonConfig;
+  const { outputHtmlFile } = global.ifeCliParams;
 
   setBabelSettingsOfSSR(webpackCommonConfig);
 
@@ -69,7 +70,6 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
               continue;
             }
 
-            const { outputHtmlFile } = global.ifeCliParams;
             if (outputHtmlFile) {
               return `src="${assetFileRelativePath}"`;
             }
@@ -107,7 +107,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
       chunkFilename: `${serverBuildPrefix}[name].chunk.js`,
       assetModuleFilename: `${criticialCssAssetsBuildPrefix}${webappName}/assets/[name]_[contenthash:${assetFileHashLength}][ext]`,
       libraryTarget: 'commonjs2',
-      publicPath: `${cdnServer}`,
+      publicPath: outputHtmlFile ? './' : `${cdnServer}`,
     },
     optimization: {
       minimize: true,
