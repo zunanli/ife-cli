@@ -74,8 +74,9 @@ module.exports = ({ ssrEntryList }) => {
           {
             search: headerLabelRegexp,
             replace(match) {
-              // 开发环境注入vconsole
-              return `<script src="//ife.gtimg.com/js/lib/vconsole/3.15.0/vconsole.min.js"></script> ${match}`;
+              // 开发环境注入vconsole，只在移动端实例化vconsole
+              const vconsoleInitHandler = 'if(/iphone|ipad|android/ig.test(navigator.userAgent))new window.VConsole()';
+              return `<script src="//ife.gtimg.com/js/lib/vconsole/3.15.0/vconsole.min.js"></script><script>${vconsoleInitHandler}</script>${match}`;
             },
           },
         ],
