@@ -7,7 +7,7 @@ const { clientSrcResourcePrefix, jsExtensionList } = globalConfig;
 module.exports = {
   csrTarget: ['web', 'es5'],
   ssrTarget: ['node', 'es2022'],
-  nodeModulesDirRegexp: /node_modules/,
+  nodeModulesDirRegexp: /node_modules(?!\/@tencent\/ife)/,
   assetsResourceExtensionRegexp: /\.(jpe?g|png|gif|svg|webp|ttf|woff|woff2|ico)$/i,
   cssAndScssRegexp: /\.(css|scss)$/,
   externals: {
