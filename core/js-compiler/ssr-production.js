@@ -26,7 +26,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     criticialCssAssetsBuildPrefix,
   } = globalConfig;
   const {
-    nodeModulesDirRegexp,
+    ssrNodeModulesDirRegexp,
     cssAndScssRegexp,
     assetsResourceExtensionRegexp,
     styleCommonLoader,
@@ -52,7 +52,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     {
       test: jsExtensionRegexp,
       use: [babelSettings],
-      exclude: nodeModulesDirRegexp,
+      exclude: ssrNodeModulesDirRegexp,
     },
     {
       test: jsExtensionRegexp,

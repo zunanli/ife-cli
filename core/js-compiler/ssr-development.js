@@ -27,7 +27,7 @@ module.exports = ({ ssrEntryList }) => {
     serverBuildPrefix,
   } = globalConfig;
   const {
-    nodeModulesDirRegexp,
+    ssrNodeModulesDirRegexp,
     cssAndScssRegexp,
     assetsResourceExtensionRegexp,
     styleCommonLoader,
@@ -53,7 +53,7 @@ module.exports = ({ ssrEntryList }) => {
     {
       test: jsExtensionRegexp,
       use: [babelSettings],
-      exclude: nodeModulesDirRegexp,
+      exclude: ssrNodeModulesDirRegexp,
     },
     {
       test: jsExtensionRegexp,

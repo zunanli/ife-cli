@@ -25,7 +25,7 @@ module.exports = async ({ csrEntryList }) => {
   } = global.ifeCliConstants;
   const { webpackDevServerPort } = webpackCommonConfig;
   const {
-    nodeModulesDirRegexp,
+    csrNodeModulesDirRegexp,
     cssAndScssRegexp,
     assetsResourceExtensionRegexp,
     styleCommonLoader,
@@ -75,7 +75,7 @@ module.exports = async ({ csrEntryList }) => {
         {
           test: jsExtensionRegexp,
           use: [babelSettings],
-          exclude: nodeModulesDirRegexp,
+          exclude: csrNodeModulesDirRegexp,
         },
       ],
     },
