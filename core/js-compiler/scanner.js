@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { log, getAllFilesByDir, getScriptElements, isDevopsEnv } = require('../../lib/helpers');
+const { log, getAllFilesByDir, getScriptElements, isDevopsEnv, getProjectWebpackConfig } = require('../../lib/helpers');
 const globalConfig = require('../../config/global');
 const { buildPrefix } = require('../../config/global');
 
@@ -81,8 +81,11 @@ module.exports = () => {
       break;
     }
   }
+  //
 
-  const ifeCliConstants = {};
+  const ifeCliConstants = {
+    projectWebpackConfig: getProjectWebpackConfig(),
+  };
   ifeCliConstants.webappDirAbsolutePath = webappDirAbsolutePath;
   const webappNodeModulesPath = path.join(webappDirAbsolutePath, 'node_modules');
   // 蓝盾流水线环境特别说明：ife-cli会在业务工程目录下安装

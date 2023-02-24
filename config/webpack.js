@@ -1,8 +1,19 @@
 const path = require('path');
 const ImageMinimizerPlugin = require('image-minimizer-webpack-plugin');
 const globalConfig = require('./global');
-const { ifeCliNodeModulesDirPath } = global.ifeCliConstants;
+const { ifeCliNodeModulesDirPath, projectWebpackConfig } = global.ifeCliConstants;
 const { clientSrcResourcePrefix, jsExtensionList } = globalConfig;
+
+const postcssPlugins = [['postcss-preset-env']];
+
+if (projectWebpackConfig.pxtorem) {
+  postcssPlugins.push([
+    'postcss-pxtorem',
+    {
+      ...projectWebpackConfig.pxtorem,
+    },
+  ]);
+}
 
 module.exports = {
   csrTarget: ['web', 'es5'],
@@ -45,9 +56,6 @@ module.exports = {
       loader: 'css-loader',
       options: {
         esModule: false,
-        modules: {
-          auto: /(?<!(iconfont.scss|base.scss))$/i, // CSS Modules编译忽略iconfont.css与关键直出的base.scss
-        },
         sourceMap: false,
       },
     },
@@ -55,7 +63,7 @@ module.exports = {
       loader: 'postcss-loader',
       options: {
         postcssOptions: {
-          plugins: [['postcss-preset-env']],
+          plugins: postcssPlugins,
         },
       },
     },

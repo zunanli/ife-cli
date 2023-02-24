@@ -15,6 +15,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     serverSrcDirPath,
     webappNodeModulesPath,
     webappName,
+    projectWebpackConfig,
   } = global.ifeCliConstants;
   const {
     env,
@@ -95,6 +96,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
       alias: {
         '@clientsrc': clientSrcDirPath,
         '@src': serverSrcDirPath,
+        ...(projectWebpackConfig.alias || {}),
       },
     },
     resolveLoader: {

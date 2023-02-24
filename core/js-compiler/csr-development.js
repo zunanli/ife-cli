@@ -21,6 +21,7 @@ module.exports = async ({ csrEntryList }) => {
     clientBuildDirPath,
     webappNodeModulesPath,
     webappName,
+    projectWebpackConfig,
     clientBuildPrefixWithWebappName,
   } = global.ifeCliConstants;
   const { webpackDevServerPort } = webpackCommonConfig;
@@ -53,8 +54,8 @@ module.exports = async ({ csrEntryList }) => {
     output: {
       path: webappDirAbsolutePath,
       filename: '[name].js',
-      assetModuleFilename: `${clientBuildPrefixWithWebappName}/assets/[name][ext]`,
-      chunkFilename: `${clientBuildPrefixWithWebappName}/[name].chunk.js`,
+      assetModuleFilename: `${clientBuildPrefixWithWebappName}/assets/[name]-[hash:5][ext]`,
+      chunkFilename: `${clientBuildPrefixWithWebappName}/[name]-[hash:5].chunk.js`,
       publicPath: 'auto',
     },
     optimization: {
@@ -101,6 +102,7 @@ module.exports = async ({ csrEntryList }) => {
       alias: {
         '@src': clientSrcDirPath,
         '@build': path.join(clientBuildDirPath, webappName),
+        ...(projectWebpackConfig.alias || {}),
       },
     },
     resolveLoader: {

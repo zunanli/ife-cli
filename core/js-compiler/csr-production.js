@@ -17,6 +17,7 @@ module.exports = async ({ csrEntryList }) => {
     webappNodeModulesPath,
     webappName,
     clientBuildPrefixWithWebappName,
+    projectWebpackConfig,
   } = global.ifeCliConstants;
   const { env, cdnServer, jsExtensionRegexp, jsExtensionList } = globalConfig;
   const {
@@ -36,8 +37,6 @@ module.exports = async ({ csrEntryList }) => {
   await spritesBuild();
 
   setBabelSettingsOfCSR(webpackCommonConfig);
-  // 获取项目webpack特有配置
-  const projectWebpackConfig = getProjectWebpackConfig();
 
   const webpackConfig = {
     mode: env.prod,
@@ -106,6 +105,7 @@ module.exports = async ({ csrEntryList }) => {
       alias: {
         '@src': clientSrcDirPath,
         '@build': path.join(clientBuildDirPath, webappName),
+        ...(projectWebpackConfig.alias || {}),
       },
     },
     resolveLoader: {
