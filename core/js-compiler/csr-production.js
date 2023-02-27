@@ -69,8 +69,8 @@ module.exports = async ({ csrEntryList }) => {
         }),
         imagemin,
       ],
-      chunkIds: 'named',
-      moduleIds: 'named',
+      chunkIds: 'deterministic',
+      moduleIds: 'deterministic',
     },
     externals,
     module: {
