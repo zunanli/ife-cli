@@ -32,6 +32,7 @@ module.exports = async ({ csrEntryList }) => {
     styleCommonLoader,
     babelSettings,
     csrTarget,
+    externals,
   } = webpackCommonConfig;
 
   await iconfontBuild();
@@ -62,7 +63,7 @@ module.exports = async ({ csrEntryList }) => {
       chunkIds: 'named',
       moduleIds: 'named',
     },
-    externals: [],
+    externals,
     module: {
       rules: [
         {

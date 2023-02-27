@@ -25,13 +25,7 @@ module.exports = {
   externals: {
     react: 'React',
     'react-dom': 'ReactDOM',
-    redux: 'Redux',
-    'react-redux': 'ReactRedux',
-    'redux-thunk': 'ReduxThunk',
-    'react-router': 'ReactRouter',
-    'react-router-dom': 'ReactRouterDOM',
-    immutable: 'Immutable',
-    antd: 'antd',
+    ...(projectWebpackConfig.externals || {}),
   },
   babelSettings: {
     loader: 'babel-loader',
