@@ -21,7 +21,6 @@ module.exports = async ({ csrEntryList }) => {
   } = global.ifeCliConstants;
   const { env, cdnServer, jsExtensionRegexp, jsExtensionList } = globalConfig;
   const {
-    csrNodeModulesDirRegexp,
     cssAndScssRegexp,
     assetsResourceExtensionRegexp,
     externals,
@@ -86,7 +85,6 @@ module.exports = async ({ csrEntryList }) => {
         {
           test: jsExtensionRegexp,
           use: [babelSettings],
-          exclude: csrNodeModulesDirRegexp,
         },
       ],
     },

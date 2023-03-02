@@ -25,15 +25,8 @@ module.exports = async ({ csrEntryList }) => {
     clientBuildPrefixWithWebappName,
   } = global.ifeCliConstants;
   const { webpackDevServerPort } = webpackCommonConfig;
-  const {
-    csrNodeModulesDirRegexp,
-    cssAndScssRegexp,
-    assetsResourceExtensionRegexp,
-    styleCommonLoader,
-    babelSettings,
-    csrTarget,
-    externals,
-  } = webpackCommonConfig;
+  const { cssAndScssRegexp, assetsResourceExtensionRegexp, styleCommonLoader, babelSettings, csrTarget } =
+    webpackCommonConfig;
 
   await iconfontBuild();
   await spritesBuild();
@@ -63,7 +56,7 @@ module.exports = async ({ csrEntryList }) => {
       chunkIds: 'named',
       moduleIds: 'named',
     },
-    externals,
+    externals: {},
     module: {
       rules: [
         {
@@ -77,7 +70,6 @@ module.exports = async ({ csrEntryList }) => {
         {
           test: jsExtensionRegexp,
           use: [babelSettings],
-          exclude: csrNodeModulesDirRegexp,
         },
       ],
     },
