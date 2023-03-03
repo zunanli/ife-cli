@@ -24,9 +24,14 @@ module.exports = async ({ csrEntryList }) => {
     projectWebpackConfig,
     clientBuildPrefixWithWebappName,
   } = global.ifeCliConstants;
-  const { webpackDevServerPort } = webpackCommonConfig;
-  const { cssAndScssRegexp, assetsResourceExtensionRegexp, styleCommonLoader, babelSettings, csrTarget } =
-    webpackCommonConfig;
+  const {
+    webpackDevServerPort,
+    cssAndScssRegexp,
+    assetsResourceExtensionRegexp,
+    styleCommonLoader,
+    babelSettings,
+    csrTarget,
+  } = webpackCommonConfig;
 
   await iconfontBuild();
   await spritesBuild();
