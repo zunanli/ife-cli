@@ -81,11 +81,9 @@ module.exports = () => {
       break;
     }
   }
-  //
 
-  const ifeCliConstants = {
-    projectWebpackConfig: getProjectWebpackConfig(),
-  };
+  const ifeCliConstants = {};
+  global.ifeCliConstants = ifeCliConstants;
   ifeCliConstants.webappDirAbsolutePath = webappDirAbsolutePath;
   const webappNodeModulesPath = path.join(webappDirAbsolutePath, 'node_modules');
   // 蓝盾流水线环境特别说明：ife-cli会在业务工程目录下安装
@@ -98,8 +96,7 @@ module.exports = () => {
   ifeCliConstants.clientBuildDirPath = path.join(webappDirAbsolutePath, clientBuildPrefix);
   ifeCliConstants.webappName = webappName;
   ifeCliConstants.clientBuildPrefixWithWebappName = `${clientBuildPrefix}${webappName}`;
-
-  global.ifeCliConstants = ifeCliConstants;
+  ifeCliConstants.projectWebpackConfig = getProjectWebpackConfig();
 
   return {
     csrEntryList,
