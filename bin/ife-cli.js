@@ -92,7 +92,6 @@ module.exports = async () => {
       killApp();
     });
   } else {
-    const buildSuccessfullyMsg = `${process.env.NODE_ENV} environment build successfully!`;
     log(buildSuccessfullyMsg);
     return { code: 0, msg: buildSuccessfullyMsg, files: uploadFiles };
   }
