@@ -107,7 +107,7 @@ module.exports = async ({ csrEntryList }) => {
       },
     },
     resolveLoader: {
-      modules: [ifeCliNodeModulesDirPath],
+      modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
     },
   };
 

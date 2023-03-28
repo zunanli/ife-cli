@@ -101,7 +101,7 @@ module.exports = ({ ssrEntryList }) => {
       },
     },
     resolveLoader: {
-      modules: [ifeCliNodeModulesDirPath],
+      modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
     },
     plugins: [new CaseSensitivePathsPlugin()],
     output: {
