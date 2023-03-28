@@ -92,7 +92,7 @@ module.exports = ({ ssrEntryList }) => {
     entry: ssrEntryList,
     cache: true,
     resolve: {
-      modules: [webappNodeModulesPath],
+      modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
       extensions: jsExtensionList,
       alias: {
         '@clientsrc': clientSrcDirPath,
