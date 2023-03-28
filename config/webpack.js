@@ -40,13 +40,13 @@ module.exports = {
       cacheDirectory: true,
       presets: [
         [
-          path.join(ifeCliNodeModulesDirPath, '@babel/preset-env'),
+          '@babel/preset-env',
           {
             modules: false,
           },
         ],
-        path.join(ifeCliNodeModulesDirPath, '@babel/preset-typescript'),
-        path.join(ifeCliNodeModulesDirPath, '@babel/preset-react'),
+        '@babel/preset-typescript',
+        '@babel/preset-react',
       ],
       compact: false,
       plugins: [],
