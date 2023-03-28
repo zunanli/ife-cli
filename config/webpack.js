@@ -1,7 +1,6 @@
-const path = require('path');
 const ImageMinimizerPlugin = require('image-minimizer-webpack-plugin');
 const globalConfig = require('./global');
-const { ifeCliNodeModulesDirPath, projectWebpackConfig } = global.ifeCliConstants;
+const { projectWebpackConfig } = global.ifeCliConstants;
 const { clientSrcResourcePrefix, jsExtensionList } = globalConfig;
 
 const postcssPlugins = [['postcss-preset-env']];
