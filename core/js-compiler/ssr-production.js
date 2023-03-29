@@ -6,36 +6,30 @@ const { setBabelSettingsOfSSR, formatLogWithWrapper, log } = require('../../lib/
 const nodeExternals = require('webpack-node-externals');
 const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
+const { commonResolve } = require('../../config/webpack');
 
 module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRelativePathList }) => {
   const {
     webappDirAbsolutePath,
-    ifeCliNodeModulesDirPath,
     clientSrcDirPath,
     serverSrcDirPath,
     webappNodeModulesPath,
     webappName,
     projectWebpackConfig,
   } = global.ifeCliConstants;
-  const {
-    env,
-    jsExtensionRegexp,
-    jsExtensionList,
-    clientBuildPrefix,
-    cdnServer,
-    serverBuildPrefix,
-    criticialCssAssetsBuildPrefix,
-  } = globalConfig;
+  const { env, jsExtensionRegexp, clientBuildPrefix, cdnServer, serverBuildPrefix, criticialCssAssetsBuildPrefix } =
+    globalConfig;
   const {
     ssrNodeModulesDirRegexp,
     cssAndScssRegexp,
     assetsResourceExtensionRegexp,
-    styleCommonLoader,
+    commonStyleLoader,
     babelSettings,
     clientScriptSRCRegexp,
     imagemin,
     assetFileHashLength,
     ssrTarget,
+    resolveLoader,
   } = webpackCommonConfig;
   const { outputHtmlFile } = global.ifeCliParams;
 
@@ -48,7 +42,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     },
     {
       test: cssAndScssRegexp,
-      use: [...styleCommonLoader],
+      use: [...commonStyleLoader],
     },
     {
       test: jsExtensionRegexp,
@@ -91,17 +85,14 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     entry: ssrEntryList,
     cache: true,
     resolve: {
-      modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
-      extensions: jsExtensionList,
+      ...commonResolve,
       alias: {
         '@clientsrc': clientSrcDirPath,
         '@src': serverSrcDirPath,
         ...(projectWebpackConfig.alias || {}),
       },
     },
-    resolveLoader: {
-      modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
-    },
+    resolveLoader,
     plugins: [new CaseSensitivePathsPlugin()],
     output: {
       path: webappDirAbsolutePath,

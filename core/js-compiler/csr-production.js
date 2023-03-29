@@ -7,28 +7,28 @@ const TerserPlugin = require('terser-webpack-plugin');
 const CaseSensitivePathsPlugin = require('case-sensitive-paths-webpack-plugin');
 const iconfontBuild = require('../style-compiler/iconfont');
 const spritesBuild = require('../style-compiler/sprites');
+const { commonResolve } = require('../../config/webpack');
 
 module.exports = async ({ csrEntryList }) => {
   const {
     webappDirAbsolutePath,
-    ifeCliNodeModulesDirPath,
     clientSrcDirPath,
     clientBuildDirPath,
-    webappNodeModulesPath,
     webappName,
     clientBuildPrefixWithWebappName,
     projectWebpackConfig,
   } = global.ifeCliConstants;
-  const { env, cdnServer, jsExtensionRegexp, jsExtensionList } = globalConfig;
+  const { env, cdnServer, jsExtensionRegexp } = globalConfig;
   const {
     cssAndScssRegexp,
     assetsResourceExtensionRegexp,
     externals,
-    styleCommonLoader,
+    commonStyleLoader,
     babelSettings,
     csrTarget,
     imagemin,
     assetFileHashLength,
+    resolveLoader,
   } = webpackCommonConfig;
   const assetFileNamePrefix = `[name]_[contenthash:${assetFileHashLength}]`;
 
@@ -80,7 +80,7 @@ module.exports = async ({ csrEntryList }) => {
         },
         {
           test: cssAndScssRegexp,
-          use: ['style-loader', ...styleCommonLoader],
+          use: ['style-loader', ...commonStyleLoader],
         },
         {
           test: jsExtensionRegexp,
@@ -98,17 +98,14 @@ module.exports = async ({ csrEntryList }) => {
     target: csrTarget,
     cache: true,
     resolve: {
-      modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
-      extensions: jsExtensionList,
+      ...commonResolve,
       alias: {
         '@src': clientSrcDirPath,
         '@build': path.join(clientBuildDirPath, webappName),
         ...(projectWebpackConfig.alias || {}),
       },
     },
-    resolveLoader: {
-      modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
-    },
+    resolveLoader,
   };
 
   const { outputHtmlFile } = global.ifeCliParams;

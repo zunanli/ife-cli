@@ -1,6 +1,6 @@
 const ImageMinimizerPlugin = require('image-minimizer-webpack-plugin');
 const globalConfig = require('./global');
-const { projectWebpackConfig } = global.ifeCliConstants;
+const { projectWebpackConfig, ifeCliNodeModulesDirPath, webappNodeModulesPath } = global.ifeCliConstants;
 const { clientSrcResourcePrefix, jsExtensionList } = globalConfig;
 
 const postcssPlugins = [['postcss-preset-env']];
@@ -51,7 +51,7 @@ module.exports = {
       plugins: [],
     },
   },
-  styleCommonLoader: [
+  commonStyleLoader: [
     {
       loader: 'css-loader',
       options: {
@@ -89,4 +89,11 @@ module.exports = {
   headerLabelRegexp: /<\/head>/i,
   assetFileHashLength: 7,
   webpackDevServerPort: 9989,
+  resolveLoader: {
+    modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
+  },
+  commonResolve: {
+    modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
+    extensions: jsExtensionList,
+  },
 };

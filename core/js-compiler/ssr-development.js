@@ -7,36 +7,30 @@ const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
 const once = require('once');
 const open = require('open');
+const { commonResolve } = require('../../config/webpack');
 const openOnce = once(open);
 
 module.exports = ({ ssrEntryList }) => {
   const {
     webappDirAbsolutePath,
-    ifeCliNodeModulesDirPath,
     clientSrcDirPath,
     serverSrcDirPath,
     webappNodeModulesPath,
     webappName,
     projectWebpackConfig,
   } = global.ifeCliConstants;
-  const {
-    env,
-    jsExtensionRegexp,
-    clientBuildPrefix,
-    jsExtensionList,
-    criticialCssAssetsBuildPrefix,
-    serverBuildPrefix,
-  } = globalConfig;
+  const { env, jsExtensionRegexp, clientBuildPrefix, criticialCssAssetsBuildPrefix, serverBuildPrefix } = globalConfig;
   const {
     ssrNodeModulesDirRegexp,
     cssAndScssRegexp,
     assetsResourceExtensionRegexp,
-    styleCommonLoader,
+    commonStyleLoader,
     babelSettings,
     clientScriptSRCRegexp,
     headerLabelRegexp,
     ssrTarget,
     webpackDevServerPort,
+    resolveLoader,
   } = webpackCommonConfig;
   const ssrStaticServerPort = 6699;
 
@@ -49,7 +43,7 @@ module.exports = ({ ssrEntryList }) => {
     },
     {
       test: cssAndScssRegexp,
-      use: [...styleCommonLoader],
+      use: [...commonStyleLoader],
     },
     {
       test: jsExtensionRegexp,
@@ -92,17 +86,14 @@ module.exports = ({ ssrEntryList }) => {
     entry: ssrEntryList,
     cache: true,
     resolve: {
-      modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
-      extensions: jsExtensionList,
+      ...commonResolve,
       alias: {
         '@clientsrc': clientSrcDirPath,
         '@src': serverSrcDirPath,
         ...(projectWebpackConfig.alias || {}),
       },
     },
-    resolveLoader: {
-      modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
-    },
+    resolveLoader,
     plugins: [new CaseSensitivePathsPlugin()],
     output: {
       path: webappDirAbsolutePath,

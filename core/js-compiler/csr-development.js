@@ -10,16 +10,15 @@ const CaseSensitivePathsPlugin = require('case-sensitive-paths-webpack-plugin');
 const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin');
 const iconfontBuild = require('../style-compiler/iconfont');
 const spritesBuild = require('../style-compiler/sprites');
+const { commonResolve } = require('../../config/webpack');
 
 module.exports = async ({ csrEntryList }) => {
   startSSRLiveReloadWSServer();
 
   const {
     webappDirAbsolutePath,
-    ifeCliNodeModulesDirPath,
     clientSrcDirPath,
     clientBuildDirPath,
-    webappNodeModulesPath,
     webappName,
     projectWebpackConfig,
     clientBuildPrefixWithWebappName,
@@ -28,9 +27,10 @@ module.exports = async ({ csrEntryList }) => {
     webpackDevServerPort,
     cssAndScssRegexp,
     assetsResourceExtensionRegexp,
-    styleCommonLoader,
+    commonStyleLoader,
     babelSettings,
     csrTarget,
+    resolveLoader,
   } = webpackCommonConfig;
 
   await iconfontBuild();
@@ -43,7 +43,7 @@ module.exports = async ({ csrEntryList }) => {
     webpackCommonConfig.babelSettings.options.plugins.push(require.resolve('react-refresh/babel'));
   }
 
-  const { env, jsExtensionRegexp, jsExtensionList, liveReloadPort } = globalConfig;
+  const { env, jsExtensionRegexp, liveReloadPort } = globalConfig;
 
   const webpackConfig = {
     mode: env.dev,
@@ -70,7 +70,7 @@ module.exports = async ({ csrEntryList }) => {
         },
         {
           test: cssAndScssRegexp,
-          use: ['style-loader', ...styleCommonLoader],
+          use: ['style-loader', ...commonStyleLoader],
         },
         {
           test: jsExtensionRegexp,
@@ -95,17 +95,14 @@ module.exports = async ({ csrEntryList }) => {
     target: csrTarget,
     cache: true,
     resolve: {
-      modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
-      extensions: jsExtensionList,
+      ...commonResolve,
       alias: {
         '@src': clientSrcDirPath,
         '@build': path.join(clientBuildDirPath, webappName),
         ...(projectWebpackConfig.alias || {}),
       },
     },
-    resolveLoader: {
-      modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
-    },
+    resolveLoader,
     devServer: {
       hot: !ie,
       port: webpackDevServerPort,
