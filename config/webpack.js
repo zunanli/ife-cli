@@ -2,6 +2,7 @@ const ImageMinimizerPlugin = require('image-minimizer-webpack-plugin');
 const globalConfig = require('./global');
 const { projectWebpackConfig, ifeCliNodeModulesDirPath, webappNodeModulesPath } = global.ifeCliConstants;
 const { clientSrcResourcePrefix, jsExtensionList } = globalConfig;
+const path = require('path');
 
 const postcssPlugins = [['postcss-preset-env']];
 
@@ -39,13 +40,13 @@ module.exports = {
       cacheDirectory: true,
       presets: [
         [
-          '@babel/preset-env',
+          path.join(ifeCliNodeModulesDirPath, '@babel/preset-env'),
           {
             modules: false,
           },
         ],
-        '@babel/preset-typescript',
-        '@babel/preset-react',
+        path.join(ifeCliNodeModulesDirPath, '@babel/preset-typescript'),
+        path.join(ifeCliNodeModulesDirPath, '@babel/preset-react'),
       ],
       compact: false,
       plugins: [],
