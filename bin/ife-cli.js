@@ -15,8 +15,6 @@ const packageConfig = require('../package.json');
 
 module.exports = async () => {
   nodeVersionCheck();
-  // 检查npm依赖包版本号是否固定
-  checkDependenciesIsLocked();
   setIfeCliParams();
   const { local, webappDirPath, outputHtmlFile } = global.ifeCliParams;
   if (!webappDirPath) {
@@ -25,6 +23,10 @@ module.exports = async () => {
   }
 
   const { csrEntryList, ssrEntryList } = scanner();
+
+  // 检查npm依赖包版本号是否固定
+  checkDependenciesIsLocked();
+
   const { webappDirAbsolutePath, clientBuildDirPath, serverBuildDirPath } = global.ifeCliConstants;
   const isIfeDev = require.main.filename.endsWith(packageConfig.bin['ife-dev']);
   // ife-dev启动的时候先强制安装husky
