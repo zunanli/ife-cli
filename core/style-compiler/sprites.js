@@ -2,7 +2,7 @@ const gulp = require('gulp');
 const spritesmith = require('gulp.spritesmith');
 const path = require('path');
 const globalConfig = require('../../config/global');
-const { log, getAllFilesByDir, checkFilePathIsExists } = require('../../lib/helpers');
+const { log, getAllFilesByDir, filepathExists } = require('../../lib/helpers');
 
 module.exports = async () => {
   const { clientSrcDirPath, clientBuildDirPath, webappName } = global.ifeCliConstants;
@@ -12,7 +12,7 @@ module.exports = async () => {
   const spritesBuildDirPath = path.join(clientBuildDirPath, webappName, spritesRelativePath);
 
   // 判断sprites目录是否存在
-  const spritesDirExists = checkFilePathIsExists(spritesSrcDirPath);
+  const spritesDirExists = filepathExists(spritesSrcDirPath);
   if (!spritesDirExists) {
     return;
   }

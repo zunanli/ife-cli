@@ -81,7 +81,8 @@ module.exports = async ({ csrEntryList }) => {
     plugins: [
       new CaseSensitivePathsPlugin(),
       new webpack.BannerPlugin({
-        banner: () => {
+        test: jsExtensionRegexp,
+        banner() {
           const autorefreshHtmlRender = compileTemplate(
             fs.readFileSync(`${__dirname}/template/ssrlivereload.tpl`).toString(),
           );

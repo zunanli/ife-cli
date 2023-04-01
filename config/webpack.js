@@ -1,7 +1,6 @@
 const ImageMinimizerPlugin = require('image-minimizer-webpack-plugin');
-const globalConfig = require('./global');
 const { projectWebpackConfig, ifeCliNodeModulesDirPath, webappNodeModulesPath } = global.ifeCliConstants;
-const { clientSrcResourcePrefix, jsExtensionList } = globalConfig;
+const { clientSrcResourcePrefix, jsExtensionList, csrEntryFileNameWithoutExt } = require('./global');
 const { resolveBabelPluginsAndPresetsPath } = require('../lib/helpers');
 
 const postcssPlugins = [['postcss-preset-env']];
@@ -86,7 +85,10 @@ module.exports = {
       },
     },
   }),
-  clientScriptSRCRegexp: new RegExp(`src="${clientSrcResourcePrefix}(.+/main)(${jsExtensionList.join('|')})"`, 'ig'),
+  clientScriptSRCRegexp: new RegExp(
+    `src="${clientSrcResourcePrefix}(.+/${csrEntryFileNameWithoutExt})(${jsExtensionList.join('|')})"`,
+    'ig',
+  ),
   headerLabelRegexp: /<\/head>/i,
   assetFileHashLength: 7,
   webpackDevServerPort: 9989,
@@ -97,4 +99,5 @@ module.exports = {
     modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
     extensions: jsExtensionList,
   },
+  csrEntryFileNameWithoutExt,
 };

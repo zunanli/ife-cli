@@ -25,6 +25,7 @@ const globalConfig = {
     setEnv: `export NODE_ENV=${process.env.NODE_ENV || 'development'}`,
     start: 'node ./build/server/app.js',
   },
+  csrEntryFileNameWithoutExt: 'main',
 };
 
 globalConfig.jsExtensionRegexp = new RegExp(`(${globalConfig.jsExtensionList.join('|')})$`);

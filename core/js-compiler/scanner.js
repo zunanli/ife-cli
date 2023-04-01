@@ -2,7 +2,6 @@ const fs = require('fs');
 const path = require('path');
 const { log, getAllFilesByDir, getScriptElements, getProjectWebpackConfig } = require('../../lib/helpers');
 const globalConfig = require('../../config/global');
-const { buildPrefix } = require('../../config/global');
 
 module.exports = () => {
   const { webappDirPath } = global.ifeCliParams;
@@ -29,6 +28,7 @@ module.exports = () => {
     clientBuildPrefix,
     clientSrcDirName,
     srcPrefix,
+    buildPrefix,
   } = globalConfig;
   const srcDirPath = path.join(webappDirAbsolutePath, srcPrefix);
   const serverSrcDirPath = path.join(srcDirPath, serverSrcDirName);

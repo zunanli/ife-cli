@@ -29,6 +29,7 @@ module.exports = async ({ csrEntryList }) => {
     imagemin,
     assetFileHashLength,
     resolveLoader,
+    csrEntryFileNameWithoutExt,
   } = webpackCommonConfig;
   const assetFileNamePrefix = `[name]_[contenthash:${assetFileHashLength}]`;
 
@@ -141,7 +142,8 @@ module.exports = async ({ csrEntryList }) => {
         // 生成静态资源映射表
         const csrEntryFileRelativePathList = csrAssets.filter(
           (assetFileRelativePath) =>
-            path.extname(assetFileRelativePath) === '.js' && path.basename(assetFileRelativePath).startsWith('main_'),
+            path.extname(assetFileRelativePath) === '.js' &&
+            path.basename(assetFileRelativePath).startsWith(`${csrEntryFileNameWithoutExt}_`),
         );
 
         const csrAssetFileRelativePathList = csrAssets.filter(

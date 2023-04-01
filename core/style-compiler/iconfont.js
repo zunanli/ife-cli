@@ -1,7 +1,7 @@
 const { resolve } = require('path');
 const path = require('path');
 const globalConfig = require('../../config/global');
-const { getAllFilesByDir, log, checkFilePathIsExists } = require('../../lib/helpers');
+const { getAllFilesByDir, log, filepathExists } = require('../../lib/helpers');
 
 module.exports = async () => {
   const { clientSrcDirPath, clientBuildDirPath, webappName } = global.ifeCliConstants;
@@ -10,7 +10,7 @@ module.exports = async () => {
   const iconfontSrcDirPath = path.join(clientSrcDirPath, iconfontRelativePath);
   const iconfontBuild = async () => {
     // 判断iconfont目录是否存在
-    const iconfontDirExists = checkFilePathIsExists(iconfontSrcDirPath);
+    const iconfontDirExists = filepathExists(iconfontSrcDirPath);
     if (!iconfontDirExists) {
       resolve();
       return;
