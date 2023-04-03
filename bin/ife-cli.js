@@ -17,7 +17,8 @@ module.exports = async () => {
   nodeVersionCheck();
   setIfeCliParams();
   const { local, webappDirPath, outputHtmlFile } = global.ifeCliParams;
-  if (!webappDirPath) {
+
+  if (typeof webappDirPath !== 'string') {
     log('param `-w` is empty!');
     process.exit(-1);
   }
