@@ -1,20 +1,12 @@
 const path = require('path');
 const webpack = require('webpack');
 const CaseSensitivePathsPlugin = require('case-sensitive-paths-webpack-plugin');
-const {
-  setBabelSettingsOfSSR,
-  log,
-  runApp,
-  triggerSSRLiveReload,
-  formatLogWithWrapper,
-  getLocalPath,
-} = require('../../lib/helpers');
+const { setBabelSettingsOfSSR, log, runApp, triggerSSRLiveReload, formatLogWithWrapper } = require('../../lib/helpers');
 const nodeExternals = require('webpack-node-externals');
 const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
 const once = require('once');
 const open = require('open');
-const ip = require('ip');
 const { commonResolve } = require('../../config/webpack');
 const openOnce = once(open);
 
@@ -26,6 +18,7 @@ module.exports = ({ ssrEntryList }) => {
     webappNodeModulesPath,
     webappName,
     projectWebpackConfig,
+    localIpPath,
   } = global.ifeCliConstants;
   const { env, jsExtensionRegexp, clientBuildPrefix, criticialCssAssetsBuildPrefix, serverBuildPrefix } = globalConfig;
   const {
@@ -69,7 +62,7 @@ module.exports = ({ ssrEntryList }) => {
               const hasRelativePathWithoutExt = typeof relativePathWithoutExt !== 'undefined';
               const hasExt = typeof ext !== 'undefined';
               if (hasRelativePathWithoutExt && hasExt) {
-                return `crossOrigin="anonymous" src="${getLocalPath()}:${webpackDevServerPort}/${clientBuildPrefix}${webappName}/${relativePathWithoutExt}.js"`;
+                return `crossOrigin="anonymous" src="${localIpPath}:${webpackDevServerPort}/${clientBuildPrefix}${webappName}/${relativePathWithoutExt}.js"`;
               }
               return match;
             },
@@ -109,7 +102,7 @@ module.exports = ({ ssrEntryList }) => {
       assetModuleFilename: `${criticialCssAssetsBuildPrefix}${webappName}/assets/[name][ext]`,
       chunkFilename: `${serverBuildPrefix}[name].chunk.js`,
       libraryTarget: 'commonjs2',
-      publicPath: `${getLocalPath}:${ssrStaticServerPort}/`,
+      publicPath: `${localIpPath}:${ssrStaticServerPort}/`,
     },
     optimization: {
       chunkIds: 'named',
@@ -147,7 +140,7 @@ module.exports = ({ ssrEntryList }) => {
   const restartServer = () => {
     log('server dir has changed, now restart app.js');
     runApp(webappDirAbsolutePath, () => {
-      openOnce(`${getLocalPath}:${appPort}`);
+      openOnce(`http://127.0.0.1:${appPort}`);
 
       // 必须要等待SSR构建完成后才触发刷新页面操作
       triggerSSRLiveReload();

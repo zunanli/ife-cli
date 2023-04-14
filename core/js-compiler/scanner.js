@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const ip = require('ip');
 const { log, getAllFilesByDir, getScriptElements, getProjectWebpackConfig } = require('../../lib/helpers');
 const globalConfig = require('../../config/global');
 
@@ -82,7 +83,9 @@ module.exports = () => {
     }
   }
 
-  const ifeCliConstants = {};
+  const ifeCliConstants = {
+    localIpPath: `http://${ip.address()}`,
+  };
   global.ifeCliConstants = ifeCliConstants;
   ifeCliConstants.webappDirAbsolutePath = webappDirAbsolutePath;
   const webappNodeModulesPath = path.join(webappDirAbsolutePath, 'node_modules');
