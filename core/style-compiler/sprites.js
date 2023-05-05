@@ -2,11 +2,11 @@ const gulp = require('gulp');
 const spritesmith = require('gulp.spritesmith');
 const path = require('path');
 const globalConfig = require('../../config/global');
-const { log, getAllFilesByDir, filepathExists } = require('../../lib/helpers');
+const { log, getAllFilesByDir, filepathExists, isDevEnv } = require('../../lib/helpers');
 
 module.exports = async () => {
   const { clientSrcDirPath, clientBuildDirPath, webappName } = global.ifeCliConstants;
-  const { pngRegexp, env } = globalConfig;
+  const { pngRegexp } = globalConfig;
   const spritesRelativePath = 'assets/sprites/';
   const spritesSrcDirPath = path.join(clientSrcDirPath, spritesRelativePath);
   const spritesBuildDirPath = path.join(clientBuildDirPath, webappName, spritesRelativePath);
@@ -55,7 +55,7 @@ module.exports = async () => {
         });
     });
 
-  if (process.env.NODE_ENV !== env.prod) {
+  if (isDevEnv()) {
     const chokidar = require('chokidar');
     const lodash = require('lodash');
     const watchCallback = lodash.debounce(() => {

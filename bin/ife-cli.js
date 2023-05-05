@@ -9,6 +9,7 @@ const {
   killApp,
   buildHtmlFile,
   checkDependenciesIsLocked,
+  isProdEnv,
 } = require('../lib/helpers');
 const delAsync = require('del');
 const packageConfig = require('../package.json');
@@ -44,27 +45,20 @@ module.exports = async () => {
   log('ssr entry list:', ssrEntryList);
   log('csr entry list:', csrEntryList);
 
-  const csrCompilerFilePath = `../core/js-compiler/csr-${process.env.NODE_ENV}`;
-  const csrAssets = await require(csrCompilerFilePath)({
+  const csrAssets = await require('../core/js-compiler/csr')({
     csrEntryList,
   });
 
-  const ssrCompilerFilePath = `../core/js-compiler/ssr-${process.env.NODE_ENV}`;
   const ssrCompilerParams = {
     ssrEntryList,
   };
 
-  const isProdEnv = process.env.NODE_ENV === globalConfig.env.prod;
-  if (isProdEnv) {
-    // production环境下csrEntryFileRelativePathList才会有值
-    ssrCompilerParams.csrEntryFileRelativePathList = csrAssets.csrEntryFileRelativePathList;
-    // production环境下csrAssetFileRelativePathList才会有值
-    ssrCompilerParams.csrAssetFileRelativePathList = csrAssets.csrAssetFileRelativePathList;
-  }
+  ssrCompilerParams.csrEntryFileRelativePathList = csrAssets.csrEntryFileRelativePathList;
+  ssrCompilerParams.csrAssetFileRelativePathList = csrAssets.csrAssetFileRelativePathList;
 
-  const uploadFiles = await require(ssrCompilerFilePath)(ssrCompilerParams);
+  const uploadFiles = await require('../core/js-compiler/ssr')(ssrCompilerParams);
 
-  const isNeedUploadBuildFilesToCDN = isProdEnv && !local;
+  const isNeedUploadBuildFilesToCDN = isProdEnv() && !local;
   // 纯静态项目无需上传静态资源文件至CDN
   if (isNeedUploadBuildFilesToCDN && !outputHtmlFile) {
     const { uid, pwd } = global.ifeCliParams;
@@ -88,7 +82,7 @@ module.exports = async () => {
 
   const buildSuccessfullyMsg = `${process.env.NODE_ENV} environment build successfully!`;
 
-  if (isProdEnv && outputHtmlFile) {
+  if (isProdEnv() && outputHtmlFile) {
     runApp(webappDirAbsolutePath, async () => {
       await buildHtmlFile();
       log(`[build html file]${buildSuccessfullyMsg}`);

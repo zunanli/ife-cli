@@ -1,18 +1,16 @@
-const { resolve } = require('path');
 const path = require('path');
 const globalConfig = require('../../config/global');
-const { getAllFilesByDir, log, filepathExists } = require('../../lib/helpers');
+const { getAllFilesByDir, log, filepathExists, isDevEnv } = require('../../lib/helpers');
 
 module.exports = async () => {
   const { clientSrcDirPath, clientBuildDirPath, webappName } = global.ifeCliConstants;
-  const { svgRegexp, env } = globalConfig;
+  const { svgRegexp } = globalConfig;
   const iconfontRelativePath = 'assets/iconfont';
   const iconfontSrcDirPath = path.join(clientSrcDirPath, iconfontRelativePath);
   const iconfontBuild = async () => {
     // 判断iconfont目录是否存在
     const iconfontDirExists = filepathExists(iconfontSrcDirPath);
     if (!iconfontDirExists) {
-      resolve();
       return;
     }
 
@@ -23,7 +21,6 @@ module.exports = async () => {
 
     if (!svgFileList.length) {
       log('iconfont dir is empty!');
-      resolve();
       return;
     }
 
@@ -52,7 +49,7 @@ module.exports = async () => {
       });
   };
 
-  if (process.env.NODE_ENV !== env.prod) {
+  if (isDevEnv()) {
     const chokidar = require('chokidar');
     const lodash = require('lodash');
     const watchCallback = lodash.debounce(() => {

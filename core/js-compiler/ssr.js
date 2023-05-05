@@ -1,0 +1,254 @@
+const path = require('path');
+const webpack = require('webpack');
+const CaseSensitivePathsPlugin = require('case-sensitive-paths-webpack-plugin');
+const TerserPlugin = require('terser-webpack-plugin');
+const { setBabelSettingsOfSSR, log, formatLogWithWrapper, isDevEnv, isProdEnv } = require('../../lib/helpers');
+const nodeExternals = require('webpack-node-externals');
+const globalConfig = require('../../config/global');
+const webpackCommonConfig = require('../../config/webpack');
+const { commonResolve } = require('../../config/webpack');
+
+module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRelativePathList }) => {
+  const {
+    webappDirAbsolutePath,
+    clientSrcDirPath,
+    serverSrcDirPath,
+    webappNodeModulesPath,
+    webappName,
+    projectWebpackConfig,
+    localIpPath,
+  } = global.ifeCliConstants;
+  const { jsExtensionRegexp, clientBuildPrefix, criticialCssAssetsBuildPrefix, serverBuildPrefix } = globalConfig;
+  const {
+    ssrNodeModulesDirRegexp,
+    cssAndScssRegexp,
+    assetsResourceExtensionRegexp,
+    commonStyleLoader,
+    babelSettings,
+    clientScriptSRCRegexp,
+    headerLabelRegexp,
+    imagemin,
+    assetFileHashLength,
+    ssrTarget,
+    webpackDevServerPort,
+    resolveLoader,
+  } = webpackCommonConfig;
+
+  setBabelSettingsOfSSR(webpackCommonConfig);
+
+  const rules = [
+    {
+      test: assetsResourceExtensionRegexp,
+      type: 'asset/resource',
+    },
+    {
+      test: cssAndScssRegexp,
+      use: [...commonStyleLoader],
+    },
+    {
+      test: jsExtensionRegexp,
+      use: [babelSettings],
+      exclude: ssrNodeModulesDirRegexp,
+    },
+  ];
+
+  const { outputHtmlFile } = global.ifeCliParams;
+  const ssrStaticServerPort = 6699;
+  let publicPath = `${localIpPath}:${ssrStaticServerPort}/`;
+
+  let csrStaticServer = `${localIpPath}:${webpackDevServerPort}/`;
+
+  if (isProdEnv()) {
+    const { cdnServer } = globalConfig;
+    publicPath = outputHtmlFile ? './' : `${cdnServer}`;
+    csrStaticServer = cdnServer;
+  }
+
+  const stringReplaceLoaderConfig = {
+    test: jsExtensionRegexp,
+    loader: 'string-replace-loader',
+    options: {
+      multiple: [
+        {
+          search: clientScriptSRCRegexp,
+          replace(match, relativePathWithoutExt) {
+            for (const assetFileRelativePath of csrEntryFileRelativePathList) {
+              const csrEntryCDNPrefix = `${clientBuildPrefix}${webappName}/`;
+              const isLegalRelativePath = assetFileRelativePath.startsWith(
+                `${csrEntryCDNPrefix}${relativePathWithoutExt}`,
+              );
+              if (!isLegalRelativePath) {
+                continue;
+              }
+              if (outputHtmlFile) {
+                return `src="${assetFileRelativePath}"`;
+              }
+
+              return `crossOrigin="anonymous" src="${csrStaticServer}${assetFileRelativePath}"`;
+            }
+            return match;
+          },
+        },
+      ],
+    },
+  };
+
+  rules.push(stringReplaceLoaderConfig);
+
+  const webpackConfig = {
+    mode: process.env.NODE_ENV,
+    devtool: 'source-map',
+    context: webappDirAbsolutePath,
+    entry: ssrEntryList,
+    cache: true,
+    resolve: {
+      ...commonResolve,
+      alias: {
+        '@clientsrc': clientSrcDirPath,
+        '@src': serverSrcDirPath,
+        ...(projectWebpackConfig.alias || {}),
+      },
+    },
+    resolveLoader,
+    plugins: [new CaseSensitivePathsPlugin()],
+    output: {
+      path: webappDirAbsolutePath,
+      filename: '[name].js',
+      chunkFilename: `${serverBuildPrefix}[name].chunk.js`,
+      assetModuleFilename: `${criticialCssAssetsBuildPrefix}${webappName}/assets/[name]_[contenthash:${assetFileHashLength}][ext]`,
+      libraryTarget: 'commonjs2',
+      publicPath,
+    },
+    optimization: {
+      minimize: true,
+      minimizer: [
+        new TerserPlugin({
+          parallel: true,
+          extractComments: false,
+        }),
+        imagemin,
+      ],
+      chunkIds: 'named',
+      moduleIds: 'named',
+    },
+    performance: {},
+    target: ssrTarget,
+    externalsPresets: { node: true },
+    externals: [
+      nodeExternals({
+        allowlist: [],
+        additionalModuleDirs: [webappNodeModulesPath],
+      }),
+    ],
+    module: {
+      rules,
+    },
+  };
+
+  if (isDevEnv()) {
+    stringReplaceLoaderConfig.options.multiple.push({
+      search: headerLabelRegexp,
+      replace(match) {
+        // 开发环境注入vconsole，只在移动端实例化vconsole
+        const vconsoleInitHandler = 'if(/iphone|ipad|android/ig.test(navigator.userAgent))new window.VConsole()';
+        return `<script src="//ife.gtimg.com/js/lib/vconsole/3.15.0/vconsole.min.js"></script><script>${vconsoleInitHandler}</script>${match}`;
+      },
+    });
+
+    const once = require('once');
+    const open = require('open');
+    const openOnce = once(open);
+    const runSSRStaticServerOnce = once(() => {
+      const express = require('express');
+      const serveStatic = require('serve-static');
+      const app = express();
+      const cors = require('cors');
+
+      app.use(cors());
+      app.use(serveStatic(webappDirAbsolutePath));
+      app.listen(ssrStaticServerPort);
+    });
+
+    const { runApp, triggerSSRLiveReload } = require('../../lib/helpers');
+    const appPort = require(path.join(webappDirAbsolutePath, 'package.json')).port;
+    const restartServer = () => {
+      log('server dir has changed, now restart app.js');
+      runApp(webappDirAbsolutePath, () => {
+        openOnce(`http://127.0.0.1:${appPort}`);
+
+        // 必须要等待SSR构建完成后才触发刷新页面操作
+        triggerSSRLiveReload();
+      });
+    };
+
+    const devServerConfig = {
+      watch: true,
+      watchOptions: {
+        poll: 200,
+      },
+    };
+
+    Object.assign(webpackConfig, devServerConfig);
+
+    return new Promise((resolve, reject) => {
+      webpack(webpackConfig, (err, stats) => {
+        if (err) {
+          reject(err);
+          return;
+        }
+
+        runSSRStaticServerOnce();
+        const wrapperLogInfo = `${webappName} ssr compile`;
+        formatLogWithWrapper(wrapperLogInfo, stats.toString());
+        restartServer();
+
+        resolve();
+      });
+    });
+  }
+
+  const compiler = webpack(webpackConfig);
+
+  return new Promise((resolve, reject) => {
+    compiler.run((err, stats) => {
+      if (err) {
+        reject(err);
+        return;
+      }
+
+      const wrapperLogInfo = `${webappName} ssr compile`;
+      formatLogWithWrapper(wrapperLogInfo, stats.toString());
+      if (stats.hasErrors() || stats.hasWarnings()) {
+        throw new Error(`${wrapperLogInfo} error!`);
+      }
+
+      const uploadFiles = [];
+      const ssrAssets = Object.keys(stats.compilation.assets);
+      log('webpack assets: ', ssrAssets);
+
+      // 生成静态资源映射表
+      const ssrAssetFileRelativePathList = ssrAssets.filter(
+        (assetFileRelativePath) =>
+          path.extname(assetFileRelativePath) !== '.map' && !assetFileRelativePath.startsWith(serverBuildPrefix),
+      );
+
+      const assetFileRelativePathList = ssrAssetFileRelativePathList.concat(csrAssetFileRelativePathList);
+      assetFileRelativePathList.forEach((csrAssetFileRelativePath) => {
+        const uploadFile = {};
+        const cdnPath = `/${csrAssetFileRelativePath}`;
+        uploadFile[cdnPath] = path.join(webappDirAbsolutePath, csrAssetFileRelativePath);
+        uploadFiles.push(uploadFile);
+      });
+
+      log('uploadFiles: ', uploadFiles);
+
+      compiler.close((err) => {
+        if (err) {
+          throw err;
+        }
+
+        resolve(uploadFiles);
+      });
+    });
+  });
+};
