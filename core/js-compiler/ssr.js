@@ -1,7 +1,6 @@
 const path = require('path');
 const webpack = require('webpack');
 const CaseSensitivePathsPlugin = require('case-sensitive-paths-webpack-plugin');
-const TerserPlugin = require('terser-webpack-plugin');
 const { setBabelSettingsOfSSR, log, formatLogWithWrapper, isDevEnv, isProdEnv } = require('../../lib/helpers');
 const nodeExternals = require('webpack-node-externals');
 const globalConfig = require('../../config/global');
@@ -27,11 +26,12 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     babelSettings,
     clientScriptSRCRegexp,
     headerLabelRegexp,
-    imagemin,
     assetFileHashLength,
     ssrTarget,
     webpackDevServerPort,
     resolveLoader,
+    performance,
+    optimization,
   } = webpackCommonConfig;
 
   setBabelSettingsOfSSR(webpackCommonConfig);
@@ -119,19 +119,6 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
       libraryTarget: 'commonjs2',
       publicPath,
     },
-    optimization: {
-      minimize: true,
-      minimizer: [
-        new TerserPlugin({
-          parallel: true,
-          extractComments: false,
-        }),
-        imagemin,
-      ],
-      chunkIds: 'named',
-      moduleIds: 'named',
-    },
-    performance: {},
     target: ssrTarget,
     externalsPresets: { node: true },
     externals: [
@@ -206,6 +193,13 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
       });
     });
   }
+
+  const prodConfig = {
+    performance,
+    optimization,
+  };
+
+  Object.assign(webpackConfig, prodConfig);
 
   const compiler = webpack(webpackConfig);
 

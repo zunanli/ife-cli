@@ -5,7 +5,6 @@ const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
 const webpack = require('webpack');
 const CaseSensitivePathsPlugin = require('case-sensitive-paths-webpack-plugin');
-const TerserPlugin = require('terser-webpack-plugin');
 const iconfontBuild = require('../style-compiler/iconfont');
 const spritesBuild = require('../style-compiler/sprites');
 const { commonResolve } = require('../../config/webpack');
@@ -27,10 +26,11 @@ module.exports = async ({ csrEntryList }) => {
     babelSettings,
     csrTarget,
     resolveLoader,
-    imagemin,
     externals,
     assetFileHashLength,
     csrEntryFileNameWithoutExt,
+    performance,
+    optimization,
   } = webpackCommonConfig;
   const assetFileNamePrefix = `[name]_[contenthash:${assetFileHashLength}]`;
 
@@ -185,25 +185,8 @@ module.exports = async ({ csrEntryList }) => {
 
   const prodConfig = {
     externals,
-    optimization: {
-      minimize: true,
-      minimizer: [
-        new TerserPlugin({
-          parallel: true,
-          extractComments: false,
-          terserOptions: {
-            compress: {
-              drop_console: true,
-              drop_debugger: true,
-              pure_funcs: ['console.log'],
-            },
-          },
-        }),
-        imagemin,
-      ],
-      chunkIds: 'deterministic',
-      moduleIds: 'deterministic',
-    },
+    performance,
+    optimization,
   };
 
   Object.assign(webpackConfig, prodConfig);

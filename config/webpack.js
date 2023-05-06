@@ -2,6 +2,7 @@ const ImageMinimizerPlugin = require('image-minimizer-webpack-plugin');
 const { projectWebpackConfig, ifeCliNodeModulesDirPath, webappNodeModulesPath } = global.ifeCliConstants;
 const { clientSrcResourcePrefix, jsExtensionList, csrEntryFileNameWithoutExt } = require('./global');
 const { resolveBabelPluginsAndPresetsPath } = require('../lib/helpers');
+const TerserPlugin = require('terser-webpack-plugin');
 
 const postcssPlugins = [['postcss-preset-env']];
 
@@ -13,6 +14,18 @@ if (projectWebpackConfig.pxtorem) {
     },
   ]);
 }
+
+const imagemin = new ImageMinimizerPlugin({
+  minimizer: {
+    implementation: ImageMinimizerPlugin.imageminMinify,
+    options: {
+      plugins: [
+        ['jpegtran', { progressive: true }],
+        ['optipng', { optimizationLevel: 3 }],
+      ],
+    },
+  },
+});
 
 module.exports = {
   csrTarget: ['web', 'es5'],
@@ -74,17 +87,6 @@ module.exports = {
       },
     },
   ],
-  imagemin: new ImageMinimizerPlugin({
-    minimizer: {
-      implementation: ImageMinimizerPlugin.imageminMinify,
-      options: {
-        plugins: [
-          ['jpegtran', { progressive: true }],
-          ['optipng', { optimizationLevel: 3 }],
-        ],
-      },
-    },
-  }),
   clientScriptSRCRegexp: new RegExp(
     `src="${clientSrcResourcePrefix}(.+/${csrEntryFileNameWithoutExt})(${jsExtensionList.join('|')})"`,
     'ig',
@@ -100,4 +102,33 @@ module.exports = {
     extensions: jsExtensionList,
   },
   csrEntryFileNameWithoutExt,
+  performance: {
+    // CSR资源体积安全拦截机制，默认值：maxAssetSize:250k maxEntrypointSize:250k
+    assetFilter(assetFilename) {
+      console.log('sssss', assetFilename);
+      return assetFilename !== 'app.js';
+    },
+    hints: 'error',
+    maxAssetSize: projectWebpackConfig.performance?.maxAssetSize || 250000,
+    maxEntrypointSize: projectWebpackConfig.performance?.maxEntrypointSize || 250000,
+  },
+  optimization: {
+    minimize: true,
+    minimizer: [
+      new TerserPlugin({
+        parallel: true,
+        extractComments: false,
+        terserOptions: {
+          compress: {
+            drop_console: true,
+            drop_debugger: true,
+            pure_funcs: ['console.log'],
+          },
+        },
+      }),
+      imagemin,
+    ],
+    chunkIds: 'deterministic',
+    moduleIds: 'deterministic',
+  },
 };
