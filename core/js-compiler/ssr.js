@@ -15,7 +15,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     webappNodeModulesPath,
     webappName,
     projectWebpackConfig,
-    localIpPath,
+    localIp,
   } = global.ifeCliConstants;
   const { jsExtensionRegexp, clientBuildPrefix, criticialCssAssetsBuildPrefix, serverBuildPrefix } = globalConfig;
   const {
@@ -54,9 +54,9 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
 
   const { outputHtmlFile } = global.ifeCliParams;
   const ssrStaticServerPort = 6699;
-  let publicPath = `${localIpPath}:${ssrStaticServerPort}/`;
+  let publicPath = `http://${localIp}:${ssrStaticServerPort}/`;
 
-  let csrStaticServer = `${localIpPath}:${webpackDevServerPort}/`;
+  let csrStaticServer = `http://${localIp}:${webpackDevServerPort}/`;
 
   if (isProdEnv()) {
     const { cdnServer } = globalConfig;

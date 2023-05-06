@@ -84,7 +84,7 @@ module.exports = () => {
   }
 
   const ifeCliConstants = {
-    localIpPath: `http://${ip.address()}`,
+    localIp: `${ip.address()}`,
   };
   global.ifeCliConstants = ifeCliConstants;
   ifeCliConstants.webappDirAbsolutePath = webappDirAbsolutePath;

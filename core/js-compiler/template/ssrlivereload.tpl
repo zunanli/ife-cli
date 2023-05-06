@@ -1,10 +1,11 @@
 (function () {
   if (typeof window !== 'undefined' && window.WebSocket && !window.io) {
-    asyncScript('//localhost:${port}/socket.io/socket.io.js', function () {
+    var localIpAndPort = '${localIp}:${port}';
+    asyncScript('//' + localIpAndPort + '/socket.io/socket.io.js', function () {
       if (!window.io) return false;
       var io = window.io;
 
-      var socketOfSSRLiveReload = io('//localhost:${port}');
+      var socketOfSSRLiveReload = io('//' + localIpAndPort);
       socketOfSSRLiveReload.on('refresh', function () {
         showTip('SSRLiveReload: SSR has Changed!');
         location.reload(true);

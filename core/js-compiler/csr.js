@@ -17,6 +17,7 @@ module.exports = async ({ csrEntryList }) => {
     webappName,
     projectWebpackConfig,
     clientBuildPrefixWithWebappName,
+    localIp,
   } = global.ifeCliConstants;
   const {
     webpackDevServerPort,
@@ -120,7 +121,7 @@ module.exports = async ({ csrEntryList }) => {
           const autorefreshHtmlRender = compileTemplate(
             fs.readFileSync(`${__dirname}/template/ssrlivereload.tpl`).toString(),
           );
-          return autorefreshHtmlRender({ port: liveReloadPort });
+          return autorefreshHtmlRender({ localIp, port: liveReloadPort });
         },
         raw: true,
         entryOnly: true,
