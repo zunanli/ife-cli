@@ -120,9 +120,7 @@ module.exports = {
         extractComments: false,
         terserOptions: {
           compress: {
-            drop_console: true,
             drop_debugger: true,
-            pure_funcs: ['console.log'],
           },
         },
       }),
