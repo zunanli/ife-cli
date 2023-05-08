@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { log, setBabelSettingsOfCSR, formatLogWithWrapper, isDevEnv, isProdEnv } = require('../../lib/helpers');
+const { log, setBabelSettingsOfCSR, formatLogWithWrapper, isDevEnv } = require('../../lib/helpers');
 const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
 const webpack = require('webpack');
