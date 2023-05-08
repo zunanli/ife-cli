@@ -1,7 +1,7 @@
 const path = require('path');
 const webpack = require('webpack');
 const CaseSensitivePathsPlugin = require('case-sensitive-paths-webpack-plugin');
-const { setBabelSettingsOfSSR, log, formatLogWithWrapper, isDevEnv, isProdEnv } = require('../../lib/helpers');
+const { setBabelSettingsOfSSR, log, formatLogWithWrapper, isDevEnv } = require('../../lib/helpers');
 const nodeExternals = require('webpack-node-externals');
 const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
@@ -17,7 +17,8 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     projectWebpackConfig,
     localIp,
   } = global.ifeCliConstants;
-  const { jsExtensionRegexp, clientBuildPrefix, criticialCssAssetsBuildPrefix, serverBuildPrefix } = globalConfig;
+  const { jsExtensionRegexp, clientBuildPrefix, criticialCssAssetsBuildPrefix, serverBuildPrefix, cdnServer } =
+    globalConfig;
   const {
     ssrNodeModulesDirRegexp,
     cssAndScssRegexp,
@@ -54,46 +55,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
 
   const { outputHtmlFile } = global.ifeCliParams;
   const ssrStaticServerPort = 6699;
-  let publicPath = `http://${localIp}:${ssrStaticServerPort}/`;
-
-  let csrStaticServer = `http://${localIp}:${webpackDevServerPort}/`;
-
-  if (isProdEnv()) {
-    const { cdnServer } = globalConfig;
-    publicPath = outputHtmlFile ? './' : `${cdnServer}`;
-    csrStaticServer = cdnServer;
-  }
-
-  const stringReplaceLoaderConfig = {
-    test: jsExtensionRegexp,
-    loader: 'string-replace-loader',
-    options: {
-      multiple: [
-        {
-          search: clientScriptSRCRegexp,
-          replace(match, relativePathWithoutExt) {
-            for (const assetFileRelativePath of csrEntryFileRelativePathList) {
-              const csrEntryCDNPrefix = `${clientBuildPrefix}${webappName}/`;
-              const isLegalRelativePath = assetFileRelativePath.startsWith(
-                `${csrEntryCDNPrefix}${relativePathWithoutExt}`,
-              );
-              if (!isLegalRelativePath) {
-                continue;
-              }
-              if (outputHtmlFile) {
-                return `src="${assetFileRelativePath}"`;
-              }
-
-              return `crossOrigin="anonymous" src="${csrStaticServer}${assetFileRelativePath}"`;
-            }
-            return match;
-          },
-        },
-      ],
-    },
-  };
-
-  rules.push(stringReplaceLoaderConfig);
+  const publicPath = outputHtmlFile ? './' : `${cdnServer}`;
 
   const webpackConfig = {
     mode: process.env.NODE_ENV,
@@ -133,12 +95,32 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
   };
 
   if (isDevEnv()) {
-    stringReplaceLoaderConfig.options.multiple.push({
-      search: headerLabelRegexp,
-      replace(match) {
-        // 开发环境注入vconsole，只在移动端实例化vconsole
-        const vconsoleInitHandler = 'if(/iphone|ipad|android/ig.test(navigator.userAgent))new window.VConsole()';
-        return `<script src="//ife.gtimg.com/js/lib/vconsole/3.15.0/vconsole.min.js"></script><script>${vconsoleInitHandler}</script>${match}`;
+    webpackConfig.output.publicPath = `http://${localIp}:${ssrStaticServerPort}/`;
+    webpackConfig.module.rules.push({
+      test: jsExtensionRegexp,
+      loader: 'string-replace-loader',
+      options: {
+        multiple: [
+          {
+            search: clientScriptSRCRegexp,
+            replace(match, relativePathWithoutExt, ext) {
+              const hasRelativePathWithoutExt = typeof relativePathWithoutExt !== 'undefined';
+              const hasExt = typeof ext !== 'undefined';
+              if (hasRelativePathWithoutExt && hasExt) {
+                return `crossOrigin="anonymous" src="http://${localIp}:${webpackDevServerPort}/${clientBuildPrefix}${webappName}/${relativePathWithoutExt}.js"`;
+              }
+              return match;
+            },
+          },
+          {
+            search: headerLabelRegexp,
+            replace(match) {
+              // 开发环境注入vconsole，只在移动端实例化vconsole
+              const vconsoleInitHandler = 'if(/iphone|ipad|android/ig.test(navigator.userAgent))new window.VConsole()';
+              return `<script src="//ife.gtimg.com/js/lib/vconsole/3.15.0/vconsole.min.js"></script><script>${vconsoleInitHandler}</script>${match}`;
+            },
+          },
+        ],
       },
     });
 
@@ -193,6 +175,28 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
       });
     });
   }
+
+  webpackConfig.module.rules.push({
+    test: jsExtensionRegexp,
+    loader: 'string-replace-loader',
+    options: {
+      search: clientScriptSRCRegexp,
+      replace(match, relativePathWithoutExt) {
+        for (const assetFileRelativePath of csrEntryFileRelativePathList) {
+          const csrEntryCDNPrefix = `${clientBuildPrefix}${webappName}/`;
+          const isLegalRelativePath = assetFileRelativePath.startsWith(`${csrEntryCDNPrefix}${relativePathWithoutExt}`);
+          if (!isLegalRelativePath) {
+            continue;
+          }
+          if (outputHtmlFile) {
+            return `src="${assetFileRelativePath}"`;
+          }
+          return `crossOrigin="anonymous" src="${cdnServer}${assetFileRelativePath}"`;
+        }
+        return match;
+      },
+    },
+  });
 
   const prodConfig = {
     performance,

@@ -41,8 +41,6 @@ module.exports = async ({ csrEntryList }) => {
   setBabelSettingsOfCSR(webpackCommonConfig);
 
   const { cdnServer, jsExtensionRegexp, liveReloadPort } = globalConfig;
-  const { outputHtmlFile } = global.ifeCliParams;
-  const publicPath = isProdEnv() && !outputHtmlFile ? cdnServer : 'auto';
 
   const webpackConfig = {
     mode: process.env.NODE_ENV,
@@ -57,7 +55,7 @@ module.exports = async ({ csrEntryList }) => {
       hashDigest: 'hex',
       chunkFilename: `${clientBuildPrefixWithWebappName}/${assetFileNamePrefix}.chunk.js`,
       assetModuleFilename: `${clientBuildPrefixWithWebappName}/assets/${assetFileNamePrefix}[ext]`,
-      publicPath,
+      publicPath: cdnServer,
     },
     module: {
       rules: [
@@ -147,6 +145,13 @@ module.exports = async ({ csrEntryList }) => {
 
     const devConfig = {
       devtool: 'inline-source-map',
+      output: {
+        path: webappDirAbsolutePath,
+        filename: '[name].js',
+        assetModuleFilename: `${clientBuildPrefixWithWebappName}/assets/[name]-[hash:5][ext]`,
+        chunkFilename: `${clientBuildPrefixWithWebappName}/[name]-[hash:5].chunk.js`,
+        publicPath: 'auto',
+      },
       devServer: {
         hot: !ie,
         port: webpackDevServerPort,
