@@ -1,6 +1,12 @@
 const fs = require('fs');
 const path = require('path');
-const { log, setBabelSettingsOfCSR, formatLogWithWrapper, isDevEnv } = require('../../lib/helpers');
+const {
+  log,
+  setBabelSettingsOfCSR,
+  formatLogWithWrapper,
+  isDevEnv,
+  getWebpackPublicPath,
+} = require('../../lib/helpers');
 const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
 const webpack = require('webpack');
@@ -41,6 +47,7 @@ module.exports = async ({ csrEntryList }) => {
   setBabelSettingsOfCSR(webpackCommonConfig);
 
   const { cdnServer, jsExtensionRegexp, liveReloadPort } = globalConfig;
+  const publicPath = getWebpackPublicPath(cdnServer);
 
   const webpackConfig = {
     mode: process.env.NODE_ENV,
@@ -55,7 +62,7 @@ module.exports = async ({ csrEntryList }) => {
       hashDigest: 'hex',
       chunkFilename: `${clientBuildPrefixWithWebappName}/${assetFileNamePrefix}.chunk.js`,
       assetModuleFilename: `${clientBuildPrefixWithWebappName}/assets/${assetFileNamePrefix}[ext]`,
-      publicPath: cdnServer,
+      publicPath,
     },
     module: {
       rules: [

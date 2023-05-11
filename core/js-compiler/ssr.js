@@ -1,7 +1,13 @@
 const path = require('path');
 const webpack = require('webpack');
 const CaseSensitivePathsPlugin = require('case-sensitive-paths-webpack-plugin');
-const { setBabelSettingsOfSSR, log, formatLogWithWrapper, isDevEnv } = require('../../lib/helpers');
+const {
+  setBabelSettingsOfSSR,
+  log,
+  formatLogWithWrapper,
+  isDevEnv,
+  getWebpackPublicPath,
+} = require('../../lib/helpers');
 const nodeExternals = require('webpack-node-externals');
 const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
@@ -53,9 +59,9 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     },
   ];
 
-  const { outputHtmlFile } = global.ifeCliParams;
   const ssrStaticServerPort = 6699;
-  const publicPath = outputHtmlFile ? './' : `${cdnServer}`;
+  const { outputHtmlFile } = global.ifeCliParams;
+  const publicPath = getWebpackPublicPath(cdnServer);
 
   const webpackConfig = {
     mode: process.env.NODE_ENV,
@@ -189,7 +195,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
             continue;
           }
           if (outputHtmlFile) {
-            return `src="${assetFileRelativePath}"`;
+            return `src="${publicPath}${assetFileRelativePath}"`;
           }
           return `crossOrigin="anonymous" src="${cdnServer}${assetFileRelativePath}"`;
         }
