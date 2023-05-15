@@ -209,6 +209,10 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     optimization,
   };
 
+  if (outputHtmlFile) {
+    prodConfig.devtool = false;
+  }
+
   Object.assign(webpackConfig, prodConfig);
 
   const compiler = webpack(webpackConfig);

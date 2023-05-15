@@ -112,6 +112,8 @@ module.exports = async ({ csrEntryList }) => {
     return { csrEntryFileRelativePathList, csrAssetFileRelativePathList };
   };
 
+  const { ie, outputHtmlFile } = global.ifeCliParams;
+
   if (isDevEnv()) {
     const { startSSRLiveReloadWSServer } = require('../../lib/helpers');
     startSSRLiveReloadWSServer();
@@ -134,7 +136,6 @@ module.exports = async ({ csrEntryList }) => {
       }),
     );
 
-    const { ie } = global.ifeCliParams;
     if (!ie) {
       webpackCommonConfig.babelSettings.options.plugins.push(require.resolve('react-refresh/babel'));
       webpackConfig.plugins.push(new ReactRefreshWebpackPlugin());
@@ -201,6 +202,10 @@ module.exports = async ({ csrEntryList }) => {
     performance,
     optimization,
   };
+
+  if (outputHtmlFile) {
+    prodConfig.devtool = false;
+  }
 
   Object.assign(webpackConfig, prodConfig);
 
