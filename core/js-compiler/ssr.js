@@ -7,6 +7,7 @@ const {
   formatLogWithWrapper,
   isDevEnv,
   getWebpackPublicPath,
+  getWebpackDevtool,
 } = require('../../lib/helpers');
 const nodeExternals = require('webpack-node-externals');
 const globalConfig = require('../../config/global');
@@ -62,10 +63,11 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
   const ssrStaticServerPort = 6699;
   const { outputHtmlFile } = global.ifeCliParams;
   const publicPath = getWebpackPublicPath(cdnServer);
+  const webpackDevtool = getWebpackDevtool();
 
   const webpackConfig = {
     mode: process.env.NODE_ENV,
-    devtool: 'source-map',
+    devtool: webpackDevtool,
     context: webappDirAbsolutePath,
     entry: ssrEntryList,
     cache: true,
@@ -208,10 +210,6 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     performance,
     optimization,
   };
-
-  if (outputHtmlFile) {
-    prodConfig.devtool = false;
-  }
 
   Object.assign(webpackConfig, prodConfig);
 

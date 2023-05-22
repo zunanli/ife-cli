@@ -6,6 +6,7 @@ const {
   formatLogWithWrapper,
   isDevEnv,
   getWebpackPublicPath,
+  getWebpackDevtool,
 } = require('../../lib/helpers');
 const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
@@ -48,10 +49,11 @@ module.exports = async ({ csrEntryList }) => {
 
   const { cdnServer, jsExtensionRegexp, liveReloadPort } = globalConfig;
   const publicPath = getWebpackPublicPath(cdnServer);
+  const webpackDevtool = getWebpackDevtool();
 
   const webpackConfig = {
     mode: process.env.NODE_ENV,
-    devtool: 'source-map',
+    devtool: webpackDevtool,
     context: webappDirAbsolutePath,
     entry: csrEntryList,
     output: {
@@ -112,8 +114,6 @@ module.exports = async ({ csrEntryList }) => {
     return { csrEntryFileRelativePathList, csrAssetFileRelativePathList };
   };
 
-  const { ie, outputHtmlFile } = global.ifeCliParams;
-
   if (isDevEnv()) {
     const { startSSRLiveReloadWSServer } = require('../../lib/helpers');
     startSSRLiveReloadWSServer();
@@ -136,6 +136,7 @@ module.exports = async ({ csrEntryList }) => {
       }),
     );
 
+    const { ie } = global.ifeCliParams;
     if (!ie) {
       webpackCommonConfig.babelSettings.options.plugins.push(require.resolve('react-refresh/babel'));
       webpackConfig.plugins.push(new ReactRefreshWebpackPlugin());
@@ -202,10 +203,6 @@ module.exports = async ({ csrEntryList }) => {
     performance,
     optimization,
   };
-
-  if (outputHtmlFile) {
-    prodConfig.devtool = false;
-  }
 
   Object.assign(webpackConfig, prodConfig);
 
