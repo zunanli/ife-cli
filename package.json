@@ -31,7 +31,9 @@
     "es6",
     "webpack",
     "commonjs",
+    "nodejs",
     "ife",
+    "ife-cli",
     "ife-dev"
   ],
   "author": "mopduan",
