@@ -54,7 +54,7 @@ module.exports = async ({ csrEntryList }) => {
   // IFE_APP_开头的环境变量可以再浏览器脚本中引入，如: process.env.IFE_APP_BASEURL+ '/api/';
   const DefineAppEnv = Object.keys(process.env).reduce((env, key) => {
     const newEnv = env;
-    if (key.indexOf('IFE_APP_') > -1) {
+    if (key.startsWith('IFE_APP_')) {
       newEnv[`process.env.${key}`] = JSON.stringify(process.env[key]);
     }
     return newEnv;
