@@ -1,7 +1,9 @@
+const fs = require('fs-extra');
 const COSAPI = require('@tencent/cosapi');
 const { Rainbow } = require('@tencent/rainbow-node-sdk');
-const { log } = require('../lib/helpers');
+const { log, isDevopsEnv } = require('../lib/helpers');
 const globalConfig = require('../config/global');
+const packageConfig = require('../package.json');
 
 const BUCKETNAME = 'ifestatic';
 const httpRainbow = new Rainbow({
@@ -40,8 +42,28 @@ module.exports = async (uploadFiles, UID, PWD) => {
     },
   });
 
+  let uploadFileCache = {};
+  const isDevops = isDevopsEnv();
+  const devopsCdnFilePath = isDevops
+    ? `/home/cos-cache/${packageConfig.name}/${process.env.BK_CI_PIPELINE_ID}/config.json`
+    : undefined;
+
+  if (isDevops) {
+    await fs.ensureFile(devopsCdnFilePath);
+    try {
+      uploadFileCache = fs.readJSONSync(devopsCdnFilePath);
+    } catch (error) {
+      log(`构建机cos缓存目录创建成功：${devopsCdnFilePath}`);
+    }
+  }
+
   for (const uploadFileItem of uploadFiles) {
     const [cdnPath, filePath] = Object.entries(uploadFileItem)[0];
+    const fullCdnPath = `${globalConfig.cdnServer}${cdnPath}`;
+    if (isDevops && uploadFileCache[filePath] === cdnPath) {
+      log(`文件 ${filePath} 在cos中已经存在，cos地址：${fullCdnPath}`);
+      continue;
+    }
     const startTime = Date.now();
     const data = await cosClinet.run({
       method: 'put',
@@ -52,7 +74,13 @@ module.exports = async (uploadFiles, UID, PWD) => {
     if (!(data && data.statusCode === 200)) {
       throw new Error(`上传出错 ${filePath} => ${cdnPath}`);
     }
-    log(`上传 ${filePath} => ${globalConfig.cdnServer}${cdnPath} 成功！耗时 ${Date.now() - startTime}ms `);
+    isDevops && (uploadFileCache[filePath] = cdnPath);
+    log(`上传 ${filePath} => ${fullCdnPath} 成功！耗时 ${Date.now() - startTime}ms `);
+  }
+
+  if (isDevops) {
+    await fs.writeJSON(devopsCdnFilePath, uploadFileCache);
+    log('本地缓存完成');
   }
   log('上传完成');
 };
