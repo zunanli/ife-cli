@@ -1,8 +1,10 @@
-const fs = require('fs-extra');
+const _ = require('lodash');
+const got = require('got');
+const url = require('url');
 const COSAPI = require('@tencent/cosapi');
 const { Rainbow } = require('@tencent/rainbow-node-sdk');
-const { log, isDevopsEnv } = require('../lib/helpers');
-const globalConfig = require('../config/global');
+const { log } = require('../lib/helpers');
+const { cdnServer } = require('../config/global');
 const packageConfig = require('../package.json');
 
 const BUCKETNAME = 'ifestatic';
@@ -12,6 +14,34 @@ const httpRainbow = new Rainbow({
   isUsingFileCache: false,
   timeoutPolling: 1000,
 });
+
+/**
+ * fix: 调用 got 获取cdn文件内容报错 【The onCancel handler was attached after the promise settled】
+ * https://github.com/sindresorhus/got/issues/1489
+ * @returns {got}
+ */
+const createGotInstance = () => {
+  const isResponseOk = (response) => {
+    const { statusCode } = response;
+    const limitStatusCode = response.request.options.followRedirect ? 299 : 399;
+
+    return (statusCode >= 200 && statusCode <= limitStatusCode) || statusCode === 304;
+  };
+
+  const instance = got.extend({
+    hooks: {
+      afterResponse: [
+        (response) => {
+          if (isResponseOk(response)) {
+            response.request.destroy();
+          }
+          return response;
+        },
+      ],
+    },
+  });
+  return instance;
+};
 
 /**
  * 上传文件至COS
@@ -42,25 +72,27 @@ module.exports = async (uploadFiles, UID, PWD) => {
     },
   });
 
-  let uploadFileCache = {};
-  const isDevops = isDevopsEnv();
-  const devopsCdnFilePath = isDevops
-    ? `/home/cos-cache/${packageConfig.name}/${process.env.BK_CI_PIPELINE_ID}/config.json`
-    : undefined;
+  let uploadFileMap = {};
+  const cdnFileMapPath = `/filemap/${packageConfig.name}/config.json`;
 
-  if (isDevops) {
-    await fs.ensureFile(devopsCdnFilePath);
-    try {
-      uploadFileCache = fs.readJSONSync(devopsCdnFilePath);
-    } catch (error) {
-      log(`构建机cos缓存目录创建成功：${devopsCdnFilePath}`);
-    }
+  try {
+    const instance = createGotInstance();
+    const finalCdnServer = url.parse(cdnServer).protocol ? cdnServer : `https:${cdnServer}`;
+    uploadFileMap = await instance(`${finalCdnServer}${cdnFileMapPath}?_t=${+new Date()}`, {
+      timeout: {
+        request: 10000,
+      },
+    }).json();
+  } catch (error) {
+    log(`文件映射表 cos 地址为 => ${cdnFileMapPath}`);
   }
+
+  const uploadFileMapFrozen = _.cloneDeep(uploadFileMap);
 
   for (const uploadFileItem of uploadFiles) {
     const [cdnPath, filePath] = Object.entries(uploadFileItem)[0];
-    const fullCdnPath = `${globalConfig.cdnServer}${cdnPath}`;
-    if (isDevops && uploadFileCache[filePath] === cdnPath) {
+    const fullCdnPath = `${cdnServer}${cdnPath}`;
+    if (uploadFileMap[filePath] === cdnPath) {
       log(`文件 ${filePath} 在cos中已经存在，cos地址：${fullCdnPath}`);
       continue;
     }
@@ -74,13 +106,22 @@ module.exports = async (uploadFiles, UID, PWD) => {
     if (!(data && data.statusCode === 200)) {
       throw new Error(`上传出错 ${filePath} => ${cdnPath}`);
     }
-    isDevops && (uploadFileCache[filePath] = cdnPath);
+    uploadFileMap[filePath] = cdnPath;
     log(`上传 ${filePath} => ${fullCdnPath} 成功！耗时 ${Date.now() - startTime}ms `);
   }
 
-  if (isDevops) {
-    await fs.writeJSON(devopsCdnFilePath, uploadFileCache);
-    log('本地缓存完成');
+  if (!_.isEqual(uploadFileMap, uploadFileMapFrozen)) {
+    const data = await cosClinet.run({
+      method: 'put',
+      uri: cdnFileMapPath,
+      bucket: BUCKETNAME,
+      body: JSON.stringify(uploadFileMap),
+    });
+
+    if (!(data && data.statusCode === 200)) {
+      throw new Error(`上传文件映射表出错 => ${cdnServer}${cdnFileMapPath}`);
+    }
   }
+
   log('上传完成');
 };
