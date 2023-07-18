@@ -29,5 +29,6 @@ const globalConfig = {
 };
 
 globalConfig.jsExtensionRegexp = new RegExp(`(${globalConfig.jsExtensionList.join('|')})$`);
+globalConfig.isDevopsEnv = !!process.env.BK_CI_PIPELINE_ID; // 判断是否为蓝盾流水线
 
 module.exports = globalConfig;
