@@ -91,7 +91,7 @@ module.exports = async (uploadFiles, UID, PWD) => {
   for (const uploadFileItem of uploadFiles) {
     const [cdnPath, filePath] = Object.entries(uploadFileItem)[0];
     const fullCdnPath = `${cdnServer}${cdnPath}`;
-    if (uploadFileMap[filePath] === cdnPath) {
+    if (uploadFileMap[filePath]?.endsWith(cdnPath)) {
       log(`文件 ${filePath} 在cos中已经存在，cos地址：${fullCdnPath}`);
       continue;
     }
