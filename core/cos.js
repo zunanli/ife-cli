@@ -77,11 +77,13 @@ module.exports = async (uploadFiles, UID, PWD) => {
   try {
     const instance = createGotInstance();
     const finalCdnServer = url.parse(cdnServer).protocol ? cdnServer : `https:${cdnServer}`;
-    uploadFileMap = await instance(`${finalCdnServer}${cdnFileMapPath}?_t=${+new Date()}`, {
+    const startTime = Date.now();
+    uploadFileMap = await instance(`${finalCdnServer}${cdnFileMapPath}?_t=${startTime}`, {
       timeout: {
         request: 10000,
       },
     }).json();
+    log(`文件映射表获取成功，共有 ${Object.keys(uploadFileMap).length} 项，耗时 ${Date.now() - startTime}ms `);
   } catch (error) {
     log(`文件映射表 cos 地址为 => ${cdnFileMapPath}`);
   }
@@ -91,8 +93,10 @@ module.exports = async (uploadFiles, UID, PWD) => {
   for (const uploadFileItem of uploadFiles) {
     const [cdnPath, filePath] = Object.entries(uploadFileItem)[0];
     const fullCdnPath = `${cdnServer}${cdnPath}`;
-    if (uploadFileMap[filePath]?.endsWith(cdnPath)) {
-      log(`文件 ${filePath} 在cos中已经存在，cos地址：${fullCdnPath}`);
+    // 使用output截取filePath兼容蓝盾trpc官方编译插件
+    const cacheFilePath = filePath.split('output')[1] ? filePath.split('output')[1] : filePath;
+    if (uploadFileMap[cacheFilePath] === cdnPath) {
+      log(`文件 '${filePath}' 在cos中已经存在 \n cos地址：'${fullCdnPath}'`);
       continue;
     }
     const startTime = Date.now();
@@ -105,7 +109,7 @@ module.exports = async (uploadFiles, UID, PWD) => {
     if (!(data && data.statusCode === 200)) {
       throw new Error(`上传出错 ${filePath} => ${cdnPath}`);
     }
-    uploadFileMap[filePath] = cdnPath;
+    uploadFileMap[cacheFilePath] = cdnPath;
     log(`上传 ${filePath} => ${fullCdnPath} 成功！耗时 ${Date.now() - startTime}ms `);
   }
 
