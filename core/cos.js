@@ -3,9 +3,8 @@ const got = require('got');
 const url = require('url');
 const COSAPI = require('@tencent/cosapi');
 const { Rainbow } = require('@tencent/rainbow-node-sdk');
-const { log } = require('../lib/helpers');
+const { log, getWebAppName } = require('../lib/helpers');
 const { cdnServer } = require('../config/global');
-const packageConfig = require('../package.json');
 
 const BUCKETNAME = 'ifestatic';
 const httpRainbow = new Rainbow({
@@ -73,7 +72,7 @@ module.exports = async (uploadFiles, UID, PWD) => {
   });
 
   let uploadFileMap = {};
-  const cdnFileMapPath = `/filemap/${packageConfig.name}/config.json`;
+  const cdnFileMapPath = `/filemap/${getWebAppName()}/config.json`;
 
   try {
     const instance = createGotInstance();
