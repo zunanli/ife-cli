@@ -1,12 +1,13 @@
 const fs = require('fs');
 const path = require('path');
+const lodash = require('lodash');
 const {
   log,
-  setBabelSettingsOfCSR,
   formatLogWithWrapper,
   isDevEnv,
   getWebpackPublicPath,
   getWebpackDevtool,
+  resolveBabelPluginsAndPresetsPath,
 } = require('../../lib/helpers');
 const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
@@ -39,13 +40,16 @@ module.exports = async ({ csrEntryList }) => {
     csrEntryFileNameWithoutExt,
     performance,
     optimization,
+    commonAlias,
   } = webpackCommonConfig;
   const assetFileNamePrefix = `[name]_[contenthash:${assetFileHashLength}]`;
 
   await iconfontBuild();
   await spritesBuild();
 
-  setBabelSettingsOfCSR(webpackCommonConfig);
+  // 设置CSR构建策略下的`Babel Options`babelSettings.options.plugins = [
+  [resolveBabelPluginsAndPresetsPath('@babel/plugin-proposal-decorators'), { legacy: true }];
+  const babelSettingsCP = lodash.cloneDeep(babelSettings);
 
   const { cdnServer, jsExtensionRegexp, liveReloadPort } = globalConfig;
   const publicPath = getWebpackPublicPath(cdnServer);
@@ -83,11 +87,20 @@ module.exports = async ({ csrEntryList }) => {
         },
         {
           test: cssAndScssRegexp,
-          use: ['style-loader', ...commonStyleLoader],
+          exclude: /\/isomorphic\//i,
+          use: [
+            {
+              loader: 'style-loader',
+            },
+          ],
+        },
+        {
+          test: cssAndScssRegexp,
+          use: [...commonStyleLoader],
         },
         {
           test: jsExtensionRegexp,
-          use: [babelSettings],
+          use: [babelSettingsCP],
         },
       ],
     },
@@ -97,6 +110,7 @@ module.exports = async ({ csrEntryList }) => {
     resolve: {
       ...commonResolve,
       alias: {
+        ...commonAlias,
         '@src': clientSrcDirPath,
         '@build': path.join(clientBuildDirPath, webappName),
         ...(projectWebpackConfig.alias || {}),
@@ -147,7 +161,7 @@ module.exports = async ({ csrEntryList }) => {
 
     const { ie } = global.ifeCliParams;
     if (!ie) {
-      webpackCommonConfig.babelSettings.options.plugins.push(require.resolve('react-refresh/babel'));
+      babelSettingsCP.options.plugins.push(require.resolve('react-refresh/babel'));
       webpackConfig.plugins.push(new ReactRefreshWebpackPlugin());
     } else {
       webpackConfig.plugins.push(
@@ -160,7 +174,6 @@ module.exports = async ({ csrEntryList }) => {
         }),
       );
     }
-
     const devConfig = {
       devtool: 'inline-source-map',
       output: {

@@ -1,5 +1,6 @@
 const ImageMinimizerPlugin = require('image-minimizer-webpack-plugin');
-const { projectWebpackConfig, ifeCliNodeModulesDirPath, webappNodeModulesPath } = global.ifeCliConstants;
+const { projectWebpackConfig, ifeCliNodeModulesDirPath, webappNodeModulesPath, isomorphicDirPath } =
+  global.ifeCliConstants;
 const { clientSrcResourcePrefix, jsExtensionList, csrEntryFileNameWithoutExt } = require('./global');
 const { resolveBabelPluginsAndPresetsPath } = require('../lib/helpers');
 const TerserPlugin = require('terser-webpack-plugin');
@@ -101,12 +102,14 @@ module.exports = {
     modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
     extensions: jsExtensionList,
   },
+  commonAlias: {
+    '@isomorphic': isomorphicDirPath,
+  },
   csrEntryFileNameWithoutExt,
   performance: {
-    // CSR资源体积安全拦截机制，默认值：maxAssetSize:250k maxEntrypointSize:250k
+    // CSR资源体积安全拦截机制，默认值：maxAssetSize:244KiB maxEntrypointSize:244KiB
     assetFilter(assetFilename) {
-      console.log('sssss', assetFilename);
-      return assetFilename !== 'app.js';
+      return assetFilename !== 'app.js' || assetFilename.endsWith('.map');
     },
     hints: 'error',
     maxAssetSize: projectWebpackConfig.performance?.maxAssetSize || 250000,

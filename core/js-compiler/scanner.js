@@ -97,6 +97,7 @@ module.exports = () => {
   ifeCliConstants.serverBuildDirPath = path.join(srcDirPath, buildPrefix);
   ifeCliConstants.webappNodeModulesPath = webappNodeModulesPath;
   ifeCliConstants.clientBuildDirPath = path.join(webappDirAbsolutePath, clientBuildPrefix);
+  ifeCliConstants.isomorphicDirPath = path.join(srcDirPath, 'isomorphic');
   ifeCliConstants.webappName = webappName;
   ifeCliConstants.clientBuildPrefixWithWebappName = `${clientBuildPrefix}${webappName}`;
   ifeCliConstants.projectWebpackConfig = getProjectWebpackConfig();

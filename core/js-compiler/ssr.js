@@ -1,14 +1,7 @@
 const path = require('path');
 const webpack = require('webpack');
 const CaseSensitivePathsPlugin = require('case-sensitive-paths-webpack-plugin');
-const {
-  setBabelSettingsOfSSR,
-  log,
-  formatLogWithWrapper,
-  isDevEnv,
-  getWebpackPublicPath,
-  getWebpackDevtool,
-} = require('../../lib/helpers');
+const { log, formatLogWithWrapper, isDevEnv, getWebpackPublicPath, getWebpackDevtool } = require('../../lib/helpers');
 const nodeExternals = require('webpack-node-externals');
 const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
@@ -40,9 +33,13 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     resolveLoader,
     performance,
     optimization,
+    commonAlias,
   } = webpackCommonConfig;
 
-  setBabelSettingsOfSSR(webpackCommonConfig);
+  // 设置SSR构建策略下的`Babel Options`
+  babelSettings.options.presets[0][1].targets = {
+    node: 'current',
+  };
 
   const rules = [
     {
@@ -74,6 +71,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     resolve: {
       ...commonResolve,
       alias: {
+        ...commonAlias,
         '@clientsrc': clientSrcDirPath,
         '@src': serverSrcDirPath,
         ...(projectWebpackConfig.alias || {}),
@@ -93,7 +91,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     externalsPresets: { node: true },
     externals: [
       nodeExternals({
-        allowlist: [],
+        allowlist: ['@tencent/ife-ironman/extensions/css'],
         additionalModuleDirs: [webappNodeModulesPath],
       }),
     ],
