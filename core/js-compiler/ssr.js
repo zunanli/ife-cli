@@ -91,7 +91,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     externalsPresets: { node: true },
     externals: [
       nodeExternals({
-        allowlist: ['@tencent/ife-ironman/extensions/css'],
+        allowlist: [],
         additionalModuleDirs: [webappNodeModulesPath],
       }),
     ],
