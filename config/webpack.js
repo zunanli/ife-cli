@@ -107,9 +107,9 @@ module.exports = {
   },
   csrEntryFileNameWithoutExt,
   performance: {
-    // CSR资源体积安全拦截机制，默认值：maxAssetSize:244KiB maxEntrypointSize:244KiB
+    // 资源体积安全拦截机制，默认值：maxAssetSize:244KiB maxEntrypointSize:244KiB
     assetFilter(assetFilename) {
-      return assetFilename !== 'app.js' || assetFilename.endsWith('.map');
+      return assetFilename !== 'app.js' && !assetFilename.endsWith('.map');
     },
     hints: 'error',
     maxAssetSize: projectWebpackConfig.performance?.maxAssetSize || 250000,
