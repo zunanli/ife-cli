@@ -5,7 +5,7 @@ const COSAPI = require('@tencent/cosapi');
 const { Rainbow } = require('@tencent/rainbow-node-sdk');
 const { log, getWebAppName } = require('../lib/helpers');
 const { cdnServer } = require('../config/global');
-const { fullUpdateFile } = global.ifeCliParams;
+const { fullUpdateCdn } = global.ifeCliParams;
 
 const cdnFileMapPath = `/filemap/${getWebAppName()}/config.json`;
 
@@ -67,7 +67,7 @@ const createGotInstance = () => {
  * @returns
  */
 const uploadFileCacheMap = async (cosClinet, uploadFileMap, uploadFileMapFrozen) => {
-  if (fullUpdateFile || _.isEqual(uploadFileMap, uploadFileMapFrozen)) return;
+  if (fullUpdateCdn || _.isEqual(uploadFileMap, uploadFileMapFrozen)) return;
   const data = await cosClinet.run({
     method: 'put',
     uri: cdnFileMapPath,
@@ -113,7 +113,7 @@ module.exports = async (uploadFiles, UID, PWD) => {
   let uploadFileMap = {};
 
   // 如果不是增量更新，关闭缓存这块
-  if (!fullUpdateFile) {
+  if (!fullUpdateCdn) {
     try {
       const instance = createGotInstance();
       const finalCdnServer = url.parse(cdnServer).protocol ? cdnServer : `https:${cdnServer}`;
@@ -134,7 +134,7 @@ module.exports = async (uploadFiles, UID, PWD) => {
   for (const uploadFileItem of uploadFiles) {
     const [cdnPath, filePath] = Object.entries(uploadFileItem)[0];
     const { fullCdnPath, cacheFilePath } = formatPath(cdnPath, filePath);
-    if (!fullUpdateFile && uploadFileMap[cacheFilePath] === cdnPath) {
+    if (!fullUpdateCdn && uploadFileMap[cacheFilePath] === cdnPath) {
       log(`文件 '${filePath}' 在cos中已经存在 \n cos地址：'${fullCdnPath}'`);
       continue;
     }
@@ -154,5 +154,5 @@ module.exports = async (uploadFiles, UID, PWD) => {
   }
   await uploadFileCacheMap(cosClinet, uploadFileMap, uploadFileMapFrozen);
 
-  log(`${fullUpdateFile ? '全量' : '增量'}上传cos完成！耗时 ${Date.now() - uploadStartTime}ms `);
+  log(`${fullUpdateCdn ? '全量' : '增量'}上传cos完成！耗时 ${Date.now() - uploadStartTime}ms `);
 };

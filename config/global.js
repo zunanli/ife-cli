@@ -26,6 +26,7 @@ const globalConfig = {
     start: 'node ./build/server/app.js',
   },
   csrEntryFileNameWithoutExt: 'main',
+  devCheckIntervals: 60 * 60 * 1000,
 };
 
 globalConfig.jsExtensionRegexp = new RegExp(`(${globalConfig.jsExtensionList.join('|')})$`);

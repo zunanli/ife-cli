@@ -46,13 +46,15 @@ module.exports = async () => {
   log('ssr entry list:', ssrEntryList);
   log('csr entry list:', csrEntryList);
 
+  const csrBuildStartTime = Date.now();
+
   const csrAssets = await require('../core/js-compiler/csr')({
     csrEntryList,
   });
 
   const csrBuildEndTime = Date.now();
 
-  log(`项目 csr 构建完成！耗时 ${csrBuildEndTime - buildStartTime}ms `);
+  log(`项目 csr 构建完成！耗时 ${csrBuildEndTime - csrBuildStartTime}ms `);
 
   const ssrCompilerParams = {
     ssrEntryList,
