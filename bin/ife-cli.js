@@ -15,6 +15,7 @@ const delAsync = require('del');
 const packageConfig = require('../package.json');
 
 module.exports = async () => {
+  const buildStartTime = Date.now();
   nodeVersionCheck();
   setIfeCliParams();
   const { local, webappDirPath, outputHtmlFile } = global.ifeCliParams;
@@ -45,9 +46,15 @@ module.exports = async () => {
   log('ssr entry list:', ssrEntryList);
   log('csr entry list:', csrEntryList);
 
+  const csrBuildStartTime = Date.now();
+
   const csrAssets = await require('../core/js-compiler/csr')({
     csrEntryList,
   });
+
+  const csrBuildEndTime = Date.now();
+
+  log(`项目 csr 构建完成！耗时 ${csrBuildEndTime - csrBuildStartTime}ms `);
 
   const ssrCompilerParams = {
     ssrEntryList,
@@ -57,6 +64,10 @@ module.exports = async () => {
   ssrCompilerParams.csrAssetFileRelativePathList = csrAssets.csrAssetFileRelativePathList;
 
   const uploadFiles = await require('../core/js-compiler/ssr')(ssrCompilerParams);
+  const buildEndTime = Date.now();
+  log(`项目 ssr 构建完成！耗时 ${buildEndTime - csrBuildEndTime}ms `);
+
+  log(`项目构建完成！耗时 ${buildEndTime - buildStartTime}ms `);
 
   const isNeedUploadBuildFilesToCDN = isProdEnv() && !local;
   // 纯静态项目无需上传静态资源文件至CDN
