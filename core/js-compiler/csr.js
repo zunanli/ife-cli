@@ -47,9 +47,11 @@ module.exports = async ({ csrEntryList }) => {
   await iconfontBuild();
   await spritesBuild();
 
-  // 设置CSR构建策略下的`Babel Options`babelSettings.options.plugins = [
-  [resolveBabelPluginsAndPresetsPath('@babel/plugin-proposal-decorators'), { legacy: true }];
+  // 设置CSR构建策略下的`Babel Options
   const babelSettingsCP = lodash.cloneDeep(babelSettings);
+  babelSettingsCP.options.plugins = [
+    [resolveBabelPluginsAndPresetsPath('@babel/plugin-proposal-decorators'), { legacy: true }],
+  ];
 
   const { cdnServer, jsExtensionRegexp, liveReloadPort } = globalConfig;
   const publicPath = getWebpackPublicPath(cdnServer);
