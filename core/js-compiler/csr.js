@@ -181,8 +181,8 @@ module.exports = async ({ csrEntryList }) => {
       output: {
         path: webappDirAbsolutePath,
         filename: '[name].js',
-        assetModuleFilename: `${clientBuildPrefixWithWebappName}/assets/[name]-[hash:5][ext]`,
-        chunkFilename: `${clientBuildPrefixWithWebappName}/[name]-[hash:5].chunk.js`,
+        assetModuleFilename: `${clientBuildPrefixWithWebappName}/assets/[name]-[fullhash:5][ext]`,
+        chunkFilename: `${clientBuildPrefixWithWebappName}/[name]-[fullhash:5].chunk.js`,
         publicPath: 'auto',
       },
       devServer: {
