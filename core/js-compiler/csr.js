@@ -87,18 +87,15 @@ module.exports = async ({ csrEntryList }) => {
           test: assetsResourceExtensionRegexp,
           type: 'asset/resource',
         },
+        { test: /isomorphic(.+).(s?)css/i, use: 'null-loader' },
         {
           test: cssAndScssRegexp,
-          exclude: /\/isomorphic\//i,
           use: [
             {
               loader: 'style-loader',
             },
+            ...commonStyleLoader,
           ],
-        },
-        {
-          test: cssAndScssRegexp,
-          use: [...commonStyleLoader],
         },
         {
           test: jsExtensionRegexp,

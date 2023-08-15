@@ -88,7 +88,8 @@
     "webpack": "5.77.0",
     "webpack-dev-server": "4.13.2",
     "webpack-node-externals": "3.0.0",
-    "tslib": "2.5.0"
+    "tslib": "2.5.0",
+    "null-loader": "4.0.1"
   },
   "devDependencies": {
     "jest": "29.3.1",
