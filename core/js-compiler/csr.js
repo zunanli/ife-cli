@@ -191,6 +191,9 @@ module.exports = async ({ csrEntryList }) => {
           'Access-Control-Allow-Headers': '*',
           'Access-Control-Allow-Methods': '*',
         },
+        client: {
+          overlay: false,
+        },
       },
       watch: true,
       watchOptions: {
