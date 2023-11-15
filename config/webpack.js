@@ -33,7 +33,27 @@ module.exports = {
   ssrTarget: ['node', 'es2022'],
   csrNodeModulesDirRegexp: /node_modules(?!\/@tencent\/ife)/,
   ssrNodeModulesDirRegexp: /node_modules/,
-  assetsResourceExtensionRegexp: /\.(jpe?g|png|gif|svg|webp|ttf|woff|woff2|ico)$/i,
+  moduleRule: {
+    assetRuleList: [
+      {
+        test: /\.(jpe?g|png|gif|svg|webp|ttf|woff|woff2|ico)$/i,
+        type: 'asset/resource',
+      },
+      {
+        test: /\.(jpe?g|png|svg|webp|ico)$/i,
+        type: 'asset',
+        parser: {
+          dataUrlCondition: {
+            maxSize: 5 * 1024,
+          },
+        },
+      },
+      {
+        test: /iconfont.svg/i,
+        type: 'asset/resource',
+      },
+    ],
+  },
   cssAndScssRegexp: /\.(css|scss)$/,
   externals: {
     react: 'React',

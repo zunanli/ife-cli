@@ -30,7 +30,7 @@ module.exports = async ({ csrEntryList }) => {
   const {
     webpackDevServerPort,
     cssAndScssRegexp,
-    assetsResourceExtensionRegexp,
+    moduleRule,
     commonStyleLoader,
     babelSettings,
     csrTarget,
@@ -83,10 +83,7 @@ module.exports = async ({ csrEntryList }) => {
     },
     module: {
       rules: [
-        {
-          test: assetsResourceExtensionRegexp,
-          type: 'asset/resource',
-        },
+        ...moduleRule.assetRuleList,
         { test: /isomorphic(.+).(s?)css/i, use: 'null-loader' },
         {
           test: cssAndScssRegexp,

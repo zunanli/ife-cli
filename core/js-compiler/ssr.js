@@ -22,7 +22,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
   const {
     ssrNodeModulesDirRegexp,
     cssAndScssRegexp,
-    assetsResourceExtensionRegexp,
+    moduleRule,
     commonStyleLoader,
     babelSettings,
     clientScriptSRCRegexp,
@@ -42,10 +42,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
   };
 
   const rules = [
-    {
-      test: assetsResourceExtensionRegexp,
-      type: 'asset/resource',
-    },
+    ...moduleRule.assetRuleList,
     {
       test: cssAndScssRegexp,
       use: [...commonStyleLoader],
