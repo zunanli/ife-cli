@@ -182,7 +182,7 @@ module.exports = async ({ csrEntryList }) => {
       devServer: {
         hot: !ie,
         port: webpackDevServerPort,
-        allowedHosts: 'auto',
+        allowedHosts: 'all',
         headers: {
           'Access-Control-Allow-Origin': '*',
           'Access-Control-Allow-Headers': '*',

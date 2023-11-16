@@ -98,7 +98,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
   };
 
   if (isDevEnv()) {
-    webpackConfig.output.publicPath = `http://${localIp}:${ssrStaticServerPort}/`;
+    webpackConfig.output.publicPath = `//${localIp}:${ssrStaticServerPort}/`;
     webpackConfig.module.rules.push({
       test: jsExtensionRegexp,
       loader: 'string-replace-loader',
@@ -110,7 +110,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
               const hasRelativePathWithoutExt = typeof relativePathWithoutExt !== 'undefined';
               const hasExt = typeof ext !== 'undefined';
               if (hasRelativePathWithoutExt && hasExt) {
-                return `crossOrigin="anonymous" src="http://${localIp}:${webpackDevServerPort}/${clientBuildPrefix}${webappName}/${relativePathWithoutExt}.js"`;
+                return `crossOrigin="anonymous" src="//${localIp}:${webpackDevServerPort}/${clientBuildPrefix}${webappName}/${relativePathWithoutExt}.js"`;
               }
               return match;
             },
