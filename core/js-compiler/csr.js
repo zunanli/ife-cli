@@ -155,21 +155,9 @@ module.exports = async ({ csrEntryList }) => {
       }),
     );
 
-    const { ie } = global.ifeCliParams;
-    if (!ie) {
-      babelSettingsCP.options.plugins.push(require.resolve('react-refresh/babel'));
-      webpackConfig.plugins.push(new ReactRefreshWebpackPlugin());
-    } else {
-      webpackConfig.plugins.push(
-        new webpack.BannerPlugin({
-          banner: () => {
-            return 'if(!window.WebSocket){window.WebSocket=function(){};}';
-          },
-          raw: true,
-          entryOnly: true,
-        }),
-      );
-    }
+    babelSettingsCP.options.plugins.push(require.resolve('react-refresh/babel'));
+    webpackConfig.plugins.push(new ReactRefreshWebpackPlugin());
+
     const devConfig = {
       devtool: 'inline-source-map',
       output: {
@@ -180,7 +168,7 @@ module.exports = async ({ csrEntryList }) => {
         publicPath: 'auto',
       },
       devServer: {
-        hot: !ie,
+        hot: true,
         port: webpackDevServerPort,
         allowedHosts: 'all',
         headers: {
