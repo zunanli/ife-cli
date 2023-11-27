@@ -40,7 +40,7 @@ module.exports = {
         type: 'asset/resource',
       },
       {
-        test: /\.(jpe?g|png|svg|webp|ico)$/i,
+        test: /\.(jpe?g|png|svg|webp)$/i,
         type: 'asset',
         parser: {
           dataUrlCondition: {
