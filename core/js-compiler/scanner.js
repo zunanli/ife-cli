@@ -29,7 +29,6 @@ module.exports = () => {
     clientBuildPrefix,
     clientSrcDirName,
     srcPrefix,
-    buildPrefix,
   } = globalConfig;
   const srcDirPath = path.join(webappDirAbsolutePath, srcPrefix);
   const serverSrcDirPath = path.join(srcDirPath, serverSrcDirName);
@@ -93,10 +92,10 @@ module.exports = () => {
   ifeCliConstants.ifeCliNodeModulesDirPath = `${__dirname}/../../node_modules/`;
   ifeCliConstants.clientSrcDirPath = path.join(srcDirPath, clientSrcDirName);
   ifeCliConstants.serverSrcDirPath = serverSrcDirPath;
-  ifeCliConstants.clientBuildDirPath = path.join(srcDirPath, buildPrefix);
-  ifeCliConstants.serverBuildDirPath = path.join(srcDirPath, buildPrefix);
+  log(srcDirPath);
   ifeCliConstants.webappNodeModulesPath = webappNodeModulesPath;
   ifeCliConstants.clientBuildDirPath = path.join(webappDirAbsolutePath, clientBuildPrefix);
+  ifeCliConstants.serverBuildDirPath = path.join(webappDirAbsolutePath, serverBuildPrefix);
   ifeCliConstants.isomorphicDirPath = path.join(srcDirPath, 'isomorphic');
   ifeCliConstants.webappName = webappName;
   ifeCliConstants.clientBuildPrefixWithWebappName = `${clientBuildPrefix}${webappName}`;
