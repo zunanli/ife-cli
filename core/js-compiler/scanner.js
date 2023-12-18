@@ -32,11 +32,12 @@ module.exports = () => {
   } = globalConfig;
   const srcDirPath = path.join(webappDirAbsolutePath, srcPrefix);
   const serverSrcDirPath = path.join(srcDirPath, serverSrcDirName);
-  const ssrViewsSrcPath = path.join(webappDirAbsolutePath, ssrViewsSrcRelativePath);
   const csrEntryList = {};
   const ssrEntryList = {};
 
-  const ssrEntryFilePathList = getAllFilesByDir(ssrViewsSrcPath).filter((filePath) => {
+  const ssrViewsSrcPath = path.join(webappDirAbsolutePath, ssrViewsSrcRelativePath);
+  const ssrEntryFileParentPath = fs.existsSync(ssrViewsSrcPath) ? getAllFilesByDir(ssrViewsSrcPath) : [];
+  const ssrEntryFilePathList = ssrEntryFileParentPath.filter((filePath) => {
     const isJSFile = jsExtensionRegexp.test(filePath);
     const isLegalEntryFileName = path.basename(filePath, path.extname(filePath)) === 'main';
     return isJSFile && isLegalEntryFileName;
