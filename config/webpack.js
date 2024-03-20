@@ -52,6 +52,10 @@ module.exports = {
         test: /iconfont.svg/i,
         type: 'asset/resource',
       },
+      {
+        test: /\.(htm|html)$/i,
+        loader: 'html-loader',
+      },
     ],
   },
   cssAndScssRegexp: /\.(css|scss)$/,
