@@ -28,6 +28,12 @@ const imagemin = new ImageMinimizerPlugin({
   },
 });
 
+const [presetEnv, presetTypescript, presetReact] = [
+  ...['@babel/preset-env', '@babel/preset-typescript', '@babel/preset-react'].map((presetItem) => {
+    return resolveBabelPluginsAndPresetsPath(presetItem);
+  }),
+];
+
 module.exports = {
   csrTarget: ['web', 'es5'],
   ssrTarget: ['node', 'es2022'],
@@ -77,13 +83,13 @@ module.exports = {
       cacheDirectory: true,
       presets: [
         [
-          resolveBabelPluginsAndPresetsPath('@babel/preset-env'),
+          presetEnv,
           {
             modules: false,
           },
         ],
-        resolveBabelPluginsAndPresetsPath('@babel/preset-typescript'),
-        resolveBabelPluginsAndPresetsPath('@babel/preset-react'),
+        presetTypescript,
+        presetReact,
       ],
       compact: false,
       plugins: [],
