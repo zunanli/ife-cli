@@ -1,4 +1,4 @@
-(function () {
+;(function () {
   if (typeof window !== 'undefined' && window.WebSocket && !window.io) {
     var localIpAndPort = '${localIp}:${port}';
     asyncScript('//' + localIpAndPort + '/socket.io/socket.io.js', function () {

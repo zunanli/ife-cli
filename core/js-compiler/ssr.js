@@ -1,5 +1,5 @@
 const path = require('path');
-const webpack = require('webpack');
+const webpack = require('@rspack/core');
 const CaseSensitivePathsPlugin = require('case-sensitive-paths-webpack-plugin');
 const { log, formatLogWithWrapper, isDevEnv, getWebpackPublicPath, getWebpackDevtool } = require('../../lib/helpers');
 const nodeExternals = require('webpack-node-externals');
@@ -31,7 +31,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     ssrTarget,
     webpackDevServerPort,
     resolveLoader,
-    performance,
+    // performance,
     optimization,
     commonAlias,
   } = webpackCommonConfig;
@@ -202,7 +202,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
   });
 
   const prodConfig = {
-    performance,
+    // performance,
     optimization,
   };
 

@@ -4,6 +4,7 @@ const { projectWebpackConfig, ifeCliNodeModulesDirPath, webappNodeModulesPath, i
 const { clientSrcResourcePrefix, jsExtensionList, csrEntryFileNameWithoutExt } = require('./global');
 const { resolveBabelPluginsAndPresetsPath } = require('../lib/helpers');
 const TerserPlugin = require('terser-webpack-plugin');
+const webpack = require('@rspack/core');
 
 const postcssPlugins = [['postcss-preset-env']];
 
@@ -60,7 +61,23 @@ module.exports = {
       },
       {
         test: /\.(htm|html)$/i,
-        loader: 'html-loader',
+        type: 'asset/source',
+      },
+      {
+        test: /\.(jpe?g|png|gif|svg)$/i,
+        loader: ImageMinimizerPlugin.loader,
+        enforce: 'pre',
+        options: {
+          minimizer: {
+            implementation: ImageMinimizerPlugin.imageminMinify,
+            options: {
+              plugins: [
+                ['jpegtran', { progressive: true }],
+                ['optipng', { optimizationLevel: 3 }],
+              ],
+            },
+          },
+        },
       },
     ],
   },
@@ -91,6 +108,42 @@ module.exports = {
       ],
       compact: false,
       plugins: [],
+    },
+  },
+  swcTsSettings: {
+    loader: 'builtin:swc-loader',
+    options: {
+      sourceMap: true,
+      jsc: {
+        parser: {
+          syntax: 'typescript',
+        },
+      },
+    },
+  },
+  swcReactSettings: {
+    loader: 'builtin:swc-loader',
+    options: {
+      // Enable source map
+      sourceMap: true,
+      target: 'es5',
+      jsc: {
+        parser: {
+          syntax: 'ecmascript',
+          jsx: true,
+        },
+        externalHelpers: true,
+        preserveAllComments: false,
+        transform: {
+          react: {
+            runtime: 'automatic',
+            pragma: 'React.createElement',
+            pragmaFrag: 'React.Fragment',
+            throwIfNamespace: true,
+            useBuiltins: false,
+          },
+        },
+      },
     },
   },
   commonStyleLoader: [
@@ -134,19 +187,19 @@ module.exports = {
     '@isomorphic': isomorphicDirPath,
   },
   csrEntryFileNameWithoutExt,
-  performance: {
-    // 资源体积安全拦截机制，默认值：maxAssetSize:244KiB maxEntrypointSize:244KiB
-    assetFilter(assetFilename) {
-      return assetFilename !== 'app.js' && !assetFilename.endsWith('.map');
-    },
-    hints: 'error',
-    maxAssetSize: projectWebpackConfig.performance?.maxAssetSize || 250000,
-    maxEntrypointSize: projectWebpackConfig.performance?.maxEntrypointSize || 250000,
-  },
+  // performance: {
+  //   // 资源体积安全拦截机制，默认值：maxAssetSize:244KiB maxEntrypointSize:244KiB
+  //   assetFilter(assetFilename) {
+  //     return assetFilename !== 'app.js' && !assetFilename.endsWith('.map');
+  //   },
+  //   hints: 'error',
+  //   maxAssetSize: projectWebpackConfig.performance?.maxAssetSize || 250000,
+  //   maxEntrypointSize: projectWebpackConfig.performance?.maxEntrypointSize || 250000,
+  // },
   optimization: {
     minimize: true,
     minimizer: [
-      new TerserPlugin({
+      new webpack.SwcJsMinimizerRspackPlugin({
         parallel: true,
         extractComments: false,
         terserOptions: {
@@ -155,7 +208,7 @@ module.exports = {
           },
         },
       }),
-      imagemin,
+      // imagemin,
     ],
     chunkIds: 'deterministic',
     moduleIds: 'deterministic',

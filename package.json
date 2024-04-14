@@ -77,7 +77,6 @@
     "postcss-loader": "7.1.0",
     "postcss-preset-env": "8.3.0",
     "postcss-pxtorem": "6.0.0",
-    "react-refresh": "0.14.0",
     "sass": "1.60.0",
     "sass-loader": "13.2.2",
     "semver": "7.3.8",
@@ -85,12 +84,15 @@
     "socket.io": "4.5.3",
     "string-replace-loader": "3.1.0",
     "style-loader": "3.3.2",
-    "webpack": "5.77.0",
     "webpack-dev-server": "4.13.2",
     "webpack-node-externals": "3.0.0",
     "tslib": "2.5.0",
     "null-loader": "4.0.1",
-    "html-loader": "5.0.0"
+    "html-loader": "5.0.0",
+    "@rspack/core": "0.6.1",
+    "@rspack/dev-server": "0.6.1",
+    "@rspack/plugin-react-refresh": "0.6.1",
+    "@swc/helpers": "0.5.9"
   },
   "devDependencies": {
     "jest": "29.7.0",

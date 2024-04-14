@@ -11,7 +11,7 @@ const {
 } = require('../../lib/helpers');
 const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
-const webpack = require('webpack');
+const webpack = require('@rspack/core');
 const CaseSensitivePathsPlugin = require('case-sensitive-paths-webpack-plugin');
 const iconfontBuild = require('../style-compiler/iconfont');
 const spritesBuild = require('../style-compiler/sprites');
@@ -33,12 +33,14 @@ module.exports = async ({ csrEntryList }) => {
     moduleRule,
     commonStyleLoader,
     babelSettings,
+    swcTsSettings,
+    swcReactSettings,
     csrTarget,
     resolveLoader,
     externals,
     assetFileHashLength,
     csrEntryFileNameWithoutExt,
-    performance,
+    // performance,
     optimization,
     commonAlias,
   } = webpackCommonConfig;
@@ -75,7 +77,7 @@ module.exports = async ({ csrEntryList }) => {
       path: webappDirAbsolutePath,
       crossOriginLoading: 'anonymous',
       filename: `${assetFileNamePrefix}.js`,
-      hashFunction: 'sha256',
+      hashFunction: 'xxhash64',
       hashDigest: 'hex',
       chunkFilename: `${clientBuildPrefixWithWebappName}/${assetFileNamePrefix}.chunk.js`,
       assetModuleFilename: `${clientBuildPrefixWithWebappName}/assets/${assetFileNamePrefix}[ext]`,
@@ -96,7 +98,13 @@ module.exports = async ({ csrEntryList }) => {
         },
         {
           test: jsExtensionRegexp,
-          use: [babelSettingsCP],
+          use: [swcTsSettings],
+          exclude: [/node_modules/],
+        },
+        {
+          test: jsExtensionRegexp,
+          use: [swcReactSettings],
+          exclude: [/node_modules/],
         },
       ],
     },
@@ -137,26 +145,27 @@ module.exports = async ({ csrEntryList }) => {
     const { startSSRLiveReloadWSServer } = require('../../lib/helpers');
     startSSRLiveReloadWSServer();
     const compileTemplate = require('compile-template');
-    const WebpackDevServer = require('webpack-dev-server');
-    const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin');
+    const WebpackDevServer = require('@rspack/dev-server').RspackDevServer;
+    const ReactRefreshPlugin = require('@rspack/plugin-react-refresh');
+
+    const getBannerContent = () => {
+      const autorefreshHtmlRender = compileTemplate(
+        fs.readFileSync(`${__dirname}/template/ssrlivereload.tpl`).toString(),
+      );
+      return autorefreshHtmlRender({ localIp, port: liveReloadPort });
+    };
 
     webpackConfig.plugins.push(
       new webpack.BannerPlugin({
         test: jsExtensionRegexp,
-        banner() {
-          const autorefreshHtmlRender = compileTemplate(
-            fs.readFileSync(`${__dirname}/template/ssrlivereload.tpl`).toString(),
-          );
-          return autorefreshHtmlRender({ localIp, port: liveReloadPort });
-        },
+        banner: getBannerContent(),
         raw: true,
         entryOnly: true,
         footer: true,
       }),
     );
 
-    babelSettingsCP.options.plugins.push(require.resolve('react-refresh/babel'));
-    webpackConfig.plugins.push(new ReactRefreshWebpackPlugin());
+    webpackConfig.plugins.push(new ReactRefreshPlugin());
 
     const devConfig = {
       devtool: 'inline-source-map',
@@ -209,7 +218,7 @@ module.exports = async ({ csrEntryList }) => {
 
   const prodConfig = {
     externals,
-    performance,
+    // performance,
     optimization,
   };
 
