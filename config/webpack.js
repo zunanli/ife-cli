@@ -129,7 +129,7 @@ module.exports = {
     modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
   },
   commonResolve: {
-    modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
+    modules: ['node_modules', ifeCliNodeModulesDirPath],
     extensions: jsExtensionList,
   },
   commonAlias: {
