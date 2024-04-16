@@ -98,17 +98,19 @@ module.exports = async ({ csrEntryList }) => {
         },
         {
           test: jsExtensionRegexp,
-          use: [swcTsSettings],
-          exclude: [/node_modules/],
+          use: swcTsSettings,
         },
         {
           test: jsExtensionRegexp,
-          use: [swcReactSettings],
-          exclude: [/node_modules/],
+          use: swcReactSettings,
         },
       ],
     },
-    plugins: [new CaseSensitivePathsPlugin(), new webpack.DefinePlugin(DefineAppEnv)],
+    plugins: [
+      new webpack.CssExtractRspackPlugin({}),
+      new CaseSensitivePathsPlugin(),
+      new webpack.DefinePlugin(DefineAppEnv),
+    ],
     target: csrTarget,
     cache: true,
     resolve: {

@@ -3,7 +3,6 @@ const { projectWebpackConfig, ifeCliNodeModulesDirPath, webappNodeModulesPath, i
   global.ifeCliConstants;
 const { clientSrcResourcePrefix, jsExtensionList, csrEntryFileNameWithoutExt } = require('./global');
 const { resolveBabelPluginsAndPresetsPath } = require('../lib/helpers');
-const TerserPlugin = require('terser-webpack-plugin');
 const webpack = require('@rspack/core');
 
 const postcssPlugins = [['postcss-preset-env']];
@@ -16,18 +15,6 @@ if (projectWebpackConfig.pxtorem) {
     },
   ]);
 }
-
-const imagemin = new ImageMinimizerPlugin({
-  minimizer: {
-    implementation: ImageMinimizerPlugin.imageminMinify,
-    options: {
-      plugins: [
-        ['jpegtran', { progressive: true }],
-        ['optipng', { optimizationLevel: 3 }],
-      ],
-    },
-  },
-});
 
 const [presetEnv, presetTypescript, presetReact] = [
   ...['@babel/preset-env', '@babel/preset-typescript', '@babel/preset-react'].map((presetItem) => {
@@ -64,17 +51,20 @@ module.exports = {
         type: 'asset/source',
       },
       {
-        test: /\.(jpe?g|png|gif|svg)$/i,
+        test: /\.(jpe?g|png)$/,
         loader: ImageMinimizerPlugin.loader,
-        enforce: 'pre',
         options: {
           minimizer: {
-            implementation: ImageMinimizerPlugin.imageminMinify,
+            implementation: ImageMinimizerPlugin.sharpMinify,
             options: {
-              plugins: [
-                ['jpegtran', { progressive: true }],
-                ['optipng', { optimizationLevel: 3 }],
-              ],
+              encodeOptions: {
+                jpeg: {
+                  // https://sharp.pixelplumbing.com/api-output#jpeg
+                  quality: 80,
+                },
+                // https://sharp.pixelplumbing.com/api-output#png
+                png: { quality: 80 },
+              },
             },
           },
         },
@@ -114,6 +104,7 @@ module.exports = {
     loader: 'builtin:swc-loader',
     options: {
       sourceMap: true,
+      target: 'es5',
       jsc: {
         parser: {
           syntax: 'typescript',
@@ -124,7 +115,6 @@ module.exports = {
   swcReactSettings: {
     loader: 'builtin:swc-loader',
     options: {
-      // Enable source map
       sourceMap: true,
       target: 'es5',
       jsc: {
@@ -132,14 +122,12 @@ module.exports = {
           syntax: 'ecmascript',
           jsx: true,
         },
-        externalHelpers: true,
-        preserveAllComments: false,
         transform: {
           react: {
-            runtime: 'automatic',
             pragma: 'React.createElement',
             pragmaFrag: 'React.Fragment',
             throwIfNamespace: true,
+            development: false,
             useBuiltins: false,
           },
         },
@@ -180,7 +168,7 @@ module.exports = {
     modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
   },
   commonResolve: {
-    modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],
+    modules: ['node_modules', ifeCliNodeModulesDirPath],
     extensions: jsExtensionList,
   },
   commonAlias: {
