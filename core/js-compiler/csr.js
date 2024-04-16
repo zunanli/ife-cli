@@ -123,6 +123,9 @@ module.exports = async ({ csrEntryList }) => {
       },
     },
     resolveLoader,
+    experiments: {
+      css: false,
+    },
   };
 
   const generateCsrAssetsPathList = (stats) => {
