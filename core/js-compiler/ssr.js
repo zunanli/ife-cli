@@ -34,6 +34,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     // performance,
     optimization,
     commonAlias,
+    experiments,
   } = webpackCommonConfig;
 
   // 设置SSR构建策略下的`Babel Options`
@@ -95,6 +96,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     module: {
       rules,
     },
+    experiments,
   };
 
   if (isDevEnv()) {

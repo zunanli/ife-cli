@@ -43,6 +43,7 @@ module.exports = async ({ csrEntryList }) => {
     // performance,
     optimization,
     commonAlias,
+    experiments,
   } = webpackCommonConfig;
   const assetFileNamePrefix = `[name]_[contenthash:${assetFileHashLength}]`;
 
@@ -123,9 +124,7 @@ module.exports = async ({ csrEntryList }) => {
       },
     },
     resolveLoader,
-    experiments: {
-      css: false,
-    },
+    experiments,
   };
 
   const generateCsrAssetsPathList = (stats) => {

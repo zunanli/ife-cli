@@ -201,4 +201,7 @@ module.exports = {
     chunkIds: 'deterministic',
     moduleIds: 'deterministic',
   },
+  experiments: {
+    css: false,
+  },
 };
