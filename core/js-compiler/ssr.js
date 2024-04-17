@@ -31,7 +31,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     ssrTarget,
     webpackDevServerPort,
     resolveLoader,
-    performance,
+    // performance,
     optimization,
     commonAlias,
     experiments,

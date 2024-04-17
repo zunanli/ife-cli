@@ -65,10 +65,10 @@ module.exports = {
               encodeOptions: {
                 jpeg: {
                   // https://sharp.pixelplumbing.com/api-output#jpeg
-                  quality: projectWebpackConfig.quality.jpeg || imageDefaultCompressQuality,
+                  quality: projectWebpackConfig.quality?.jpeg || imageDefaultCompressQuality,
                 },
                 // https://sharp.pixelplumbing.com/api-output#png
-                png: { quality: projectWebpackConfig.quality.png || imageDefaultCompressQuality },
+                png: { quality: projectWebpackConfig.quality?.png || imageDefaultCompressQuality },
               },
             },
           },

@@ -41,7 +41,7 @@ module.exports = async ({ csrEntryList }) => {
     externals,
     assetFileHashLength,
     csrEntryFileNameWithoutExt,
-    performance,
+    // performance,
     optimization,
     commonAlias,
     experiments,
