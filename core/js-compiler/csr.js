@@ -8,6 +8,7 @@ const {
   getWebpackPublicPath,
   getWebpackDevtool,
   resolveBabelPluginsAndPresetsPath,
+  getIncludeCallback,
 } = require('../../lib/helpers');
 const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
@@ -87,6 +88,12 @@ module.exports = async ({ csrEntryList }) => {
     module: {
       rules: [
         ...moduleRule.assetRuleList,
+        {
+          test: /\.svg$/i,
+          include: getIncludeCallback(true),
+          issuer: /\.[jt]sx?$/,
+          use: ['@svgr/webpack'],
+        },
         { test: /isomorphic(.+).(s?)css/i, use: 'null-loader' },
         {
           test: cssAndScssRegexp,

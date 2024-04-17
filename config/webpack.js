@@ -2,7 +2,7 @@ const ImageMinimizerPlugin = require('image-minimizer-webpack-plugin');
 const { projectWebpackConfig, ifeCliNodeModulesDirPath, webappNodeModulesPath, isomorphicDirPath } =
   global.ifeCliConstants;
 const { clientSrcResourcePrefix, jsExtensionList, csrEntryFileNameWithoutExt } = require('./global');
-const { resolveBabelPluginsAndPresetsPath } = require('../lib/helpers');
+const { resolveBabelPluginsAndPresetsPath, getIncludeCallback } = require('../lib/helpers');
 const webpack = require('@rspack/core');
 
 const postcssPlugins = [['postcss-preset-env']];
@@ -22,6 +22,7 @@ const [presetEnv, presetTypescript, presetReact] = [
   }),
 ];
 
+console.log(getIncludeCallback(false).toString());
 module.exports = {
   csrTarget: ['web', 'es5'],
   ssrTarget: ['node', 'es2022'],
@@ -32,19 +33,19 @@ module.exports = {
       {
         test: /\.(jpe?g|png|gif|svg|webp|ttf|woff|woff2|ico)$/i,
         type: 'asset/resource',
+        include: getIncludeCallback(false),
       },
       {
         test: /\.(jpe?g|png|svg|webp)$/i,
         type: 'asset',
+        include: (path) => {
+          return path.indexOf('assets/svg') === -1;
+        },
         parser: {
           dataUrlCondition: {
             maxSize: 5 * 1024,
           },
         },
-      },
-      {
-        test: /iconfont.svg/i,
-        type: 'asset/resource',
       },
       {
         test: /\.(htm|html)$/i,
