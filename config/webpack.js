@@ -1,7 +1,12 @@
 const ImageMinimizerPlugin = require('image-minimizer-webpack-plugin');
 const { projectWebpackConfig, ifeCliNodeModulesDirPath, webappNodeModulesPath, isomorphicDirPath } =
   global.ifeCliConstants;
-const { clientSrcResourcePrefix, jsExtensionList, csrEntryFileNameWithoutExt } = require('./global');
+const {
+  clientSrcResourcePrefix,
+  jsExtensionList,
+  csrEntryFileNameWithoutExt,
+  imageDefaultCompressQuality,
+} = require('./global');
 const { resolveBabelPluginsAndPresetsPath, getIncludeCallback } = require('../lib/helpers');
 const webpack = require('@rspack/core');
 
@@ -60,10 +65,10 @@ module.exports = {
               encodeOptions: {
                 jpeg: {
                   // https://sharp.pixelplumbing.com/api-output#jpeg
-                  quality: 80,
+                  quality: projectWebpackConfig.quality.jpeg || imageDefaultCompressQuality,
                 },
                 // https://sharp.pixelplumbing.com/api-output#png
-                png: { quality: 80 },
+                png: { quality: projectWebpackConfig.quality.png || imageDefaultCompressQuality },
               },
             },
           },
