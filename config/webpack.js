@@ -22,7 +22,6 @@ const [presetEnv, presetTypescript, presetReact] = [
   }),
 ];
 
-console.log(getIncludeCallback(false).toString());
 module.exports = {
   csrTarget: ['web', 'es5'],
   ssrTarget: ['node', 'es2022'],
@@ -176,15 +175,15 @@ module.exports = {
     '@isomorphic': isomorphicDirPath,
   },
   csrEntryFileNameWithoutExt,
-  // performance: {
-  //   // 资源体积安全拦截机制，默认值：maxAssetSize:244KiB maxEntrypointSize:244KiB
-  //   assetFilter(assetFilename) {
-  //     return assetFilename !== 'app.js' && !assetFilename.endsWith('.map');
-  //   },
-  //   hints: 'error',
-  //   maxAssetSize: projectWebpackConfig.performance?.maxAssetSize || 250000,
-  //   maxEntrypointSize: projectWebpackConfig.performance?.maxEntrypointSize || 250000,
-  // },
+  performance: {
+    // 资源体积安全拦截机制，默认值：maxAssetSize:244KiB maxEntrypointSize:244KiB
+    assetFilter(assetFilename) {
+      return assetFilename !== 'app.js' && !assetFilename.endsWith('.map');
+    },
+    hints: 'error',
+    maxAssetSize: projectWebpackConfig.performance?.maxAssetSize || 250000,
+    maxEntrypointSize: projectWebpackConfig.performance?.maxEntrypointSize || 250000,
+  },
   optimization: {
     minimize: true,
     minimizer: [

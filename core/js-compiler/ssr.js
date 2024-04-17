@@ -31,7 +31,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     ssrTarget,
     webpackDevServerPort,
     resolveLoader,
-    // performance,
+    performance,
     optimization,
     commonAlias,
     experiments,
@@ -204,7 +204,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
   });
 
   const prodConfig = {
-    // performance,
+    // performance, 因Rspack兼容性问题暂时注释，后续ToDo：可以在构建完成时对stats.compilation.assets进行文件大小判断，但这会增加耗时
     optimization,
   };
 
