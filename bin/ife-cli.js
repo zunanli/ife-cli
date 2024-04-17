@@ -27,14 +27,13 @@ module.exports = async () => {
 
   const { csrEntryList, ssrEntryList } = scanner();
 
-  // 检查npm依赖包版本号是否固定
-  checkDependenciesIsLocked();
-
   const { webappDirAbsolutePath, clientBuildDirPath, serverBuildDirPath } = global.ifeCliConstants;
   const isIfeDev = require.main.filename.endsWith(packageConfig.bin['ife-dev']);
   // ife-dev启动的时候先强制安装husky
   if (isIfeDev) {
     await huskyInstall(webappDirAbsolutePath);
+    // 检查npm依赖包版本号是否固定
+    checkDependenciesIsLocked();
   }
   const { clientBuildPrefix, serverBuildPrefix } = globalConfig;
 
