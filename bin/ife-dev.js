@@ -16,6 +16,6 @@ setInterval(() => {
   pullESLintCodeAndInstallNPMPackage();
   // 每小时检查npm依赖包版本号是否固定
   checkDependenciesIsLocked();
-}, 5000);
+}, devCheckIntervals);
 
 require('./ife-cli')();
