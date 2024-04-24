@@ -8,7 +8,6 @@ const {
   runApp,
   killApp,
   buildHtmlFile,
-  checkDependenciesIsLocked,
   isProdEnv,
 } = require('../lib/helpers');
 const delAsync = require('del');
@@ -32,8 +31,6 @@ module.exports = async () => {
   // ife-dev启动的时候先强制安装husky
   if (isIfeDev) {
     await huskyInstall(webappDirAbsolutePath);
-    // 检查npm依赖包版本号是否固定
-    checkDependenciesIsLocked();
   }
   const { clientBuildPrefix, serverBuildPrefix } = globalConfig;
 
