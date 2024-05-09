@@ -1,6 +1,6 @@
 {
   "name": "@tencent/ife-cli",
-  "version": "18.0.0-beta.8",
+  "version": "18.0.0-beta.9",
   "description": "ife团队自动化构建工具(development与production环境)",
   "scripts": {
     "test": "jest --coverage --coverageDirectory ./test/coverage --runInBand",
@@ -87,9 +87,9 @@
     "webpack-node-externals": "3.0.0",
     "null-loader": "4.0.1",
     "html-loader": "5.0.0",
-    "@rspack/core": "0.6.3",
-    "@rspack/dev-server": "0.6.3",
-    "@rspack/plugin-react-refresh": "0.6.3",
+    "@rspack/core": "0.6.5",
+    "@rspack/dev-server": "0.6.5",
+    "@rspack/plugin-react-refresh": "0.6.5",
     "@swc/helpers": "0.5.9",
     "sharp": "0.32.6",
     "imagemin-mozjpeg": "10.0.0",
