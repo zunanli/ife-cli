@@ -8,7 +8,6 @@ const {
   runApp,
   killApp,
   buildHtmlFile,
-  checkDependenciesIsLocked,
   isProdEnv,
 } = require('../lib/helpers');
 const delAsync = require('del');
@@ -26,9 +25,6 @@ module.exports = async () => {
   }
 
   const { csrEntryList, ssrEntryList } = scanner();
-
-  // 检查npm依赖包版本号是否固定
-  checkDependenciesIsLocked();
 
   const { webappDirAbsolutePath, clientBuildDirPath, serverBuildDirPath } = global.ifeCliConstants;
   const isIfeDev = require.main.filename.endsWith(packageConfig.bin['ife-dev']);

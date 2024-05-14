@@ -1,5 +1,5 @@
 const path = require('path');
-const webpack = require('webpack');
+const webpack = require('@rspack/core');
 const CaseSensitivePathsPlugin = require('case-sensitive-paths-webpack-plugin');
 const { log, formatLogWithWrapper, isDevEnv, getWebpackPublicPath, getWebpackDevtool } = require('../../lib/helpers');
 const nodeExternals = require('webpack-node-externals');
@@ -31,9 +31,10 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     ssrTarget,
     webpackDevServerPort,
     resolveLoader,
-    performance,
+    // performance,
     optimization,
     commonAlias,
+    experiments,
   } = webpackCommonConfig;
 
   // 设置SSR构建策略下的`Babel Options`
@@ -95,6 +96,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     module: {
       rules,
     },
+    experiments,
   };
 
   if (isDevEnv()) {
@@ -202,7 +204,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
   });
 
   const prodConfig = {
-    performance,
+    // performance, 因Rspack兼容性问题暂时注释，后续ToDo：可以在构建完成时对stats.compilation.assets进行文件大小判断，但这会增加耗时
     optimization,
   };
 

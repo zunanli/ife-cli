@@ -27,6 +27,7 @@ const globalConfig = {
   },
   csrEntryFileNameWithoutExt: 'main',
   devCheckIntervals: 60 * 60 * 1000,
+  imageDefaultCompressQuality: 80,
 };
 
 globalConfig.jsExtensionRegexp = new RegExp(`(${globalConfig.jsExtensionList.join('|')})$`);

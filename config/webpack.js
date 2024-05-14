@@ -1,9 +1,14 @@
 const ImageMinimizerPlugin = require('image-minimizer-webpack-plugin');
 const { projectWebpackConfig, ifeCliNodeModulesDirPath, webappNodeModulesPath, isomorphicDirPath } =
   global.ifeCliConstants;
-const { clientSrcResourcePrefix, jsExtensionList, csrEntryFileNameWithoutExt } = require('./global');
-const { resolveBabelPluginsAndPresetsPath } = require('../lib/helpers');
-const TerserPlugin = require('terser-webpack-plugin');
+const {
+  clientSrcResourcePrefix,
+  jsExtensionList,
+  csrEntryFileNameWithoutExt,
+  imageDefaultCompressQuality,
+} = require('./global');
+const { resolveBabelPluginsAndPresetsPath, getIncludeCallback } = require('../lib/helpers');
+const webpack = require('@rspack/core');
 
 const postcssPlugins = [['postcss-preset-env']];
 
@@ -15,18 +20,6 @@ if (projectWebpackConfig.pxtorem) {
     },
   ]);
 }
-
-const imagemin = new ImageMinimizerPlugin({
-  minimizer: {
-    implementation: ImageMinimizerPlugin.imageminMinify,
-    options: {
-      plugins: [
-        ['jpegtran', { progressive: true }],
-        ['optipng', { optimizationLevel: 3 }],
-      ],
-    },
-  },
-});
 
 const [presetEnv, presetTypescript, presetReact] = [
   ...['@babel/preset-env', '@babel/preset-typescript', '@babel/preset-react'].map((presetItem) => {
@@ -44,10 +37,14 @@ module.exports = {
       {
         test: /\.(jpe?g|png|gif|svg|webp|ttf|woff|woff2|ico)$/i,
         type: 'asset/resource',
+        include: getIncludeCallback(false),
       },
       {
         test: /\.(jpe?g|png|svg|webp)$/i,
         type: 'asset',
+        include: (path) => {
+          return path.indexOf('assets/svg') === -1;
+        },
         parser: {
           dataUrlCondition: {
             maxSize: 5 * 1024,
@@ -55,12 +52,27 @@ module.exports = {
         },
       },
       {
-        test: /iconfont.svg/i,
-        type: 'asset/resource',
+        test: /\.(htm|html)$/i,
+        type: 'asset/source',
       },
       {
-        test: /\.(htm|html)$/i,
-        loader: 'html-loader',
+        test: /\.(jpe?g|png)$/,
+        loader: ImageMinimizerPlugin.loader,
+        options: {
+          minimizer: {
+            implementation: ImageMinimizerPlugin.sharpMinify,
+            options: {
+              encodeOptions: {
+                jpeg: {
+                  // https://sharp.pixelplumbing.com/api-output#jpeg
+                  quality: projectWebpackConfig.quality?.jpeg || imageDefaultCompressQuality,
+                },
+                // https://sharp.pixelplumbing.com/api-output#png
+                png: { quality: projectWebpackConfig.quality?.png || imageDefaultCompressQuality },
+              },
+            },
+          },
+        },
       },
     ],
   },
@@ -93,6 +105,40 @@ module.exports = {
       ],
       compact: false,
       plugins: [],
+    },
+  },
+  swcTsSettings: {
+    loader: 'builtin:swc-loader',
+    options: {
+      sourceMap: true,
+      target: 'es5',
+      jsc: {
+        parser: {
+          syntax: 'typescript',
+        },
+      },
+    },
+  },
+  swcReactSettings: {
+    loader: 'builtin:swc-loader',
+    options: {
+      sourceMap: true,
+      target: 'es5',
+      jsc: {
+        parser: {
+          syntax: 'ecmascript',
+          jsx: true,
+        },
+        transform: {
+          react: {
+            pragma: 'React.createElement',
+            pragmaFrag: 'React.Fragment',
+            throwIfNamespace: true,
+            development: false,
+            useBuiltins: false,
+          },
+        },
+      },
     },
   },
   commonStyleLoader: [
@@ -148,7 +194,7 @@ module.exports = {
   optimization: {
     minimize: true,
     minimizer: [
-      new TerserPlugin({
+      new webpack.SwcJsMinimizerRspackPlugin({
         parallel: true,
         extractComments: false,
         terserOptions: {
@@ -157,9 +203,12 @@ module.exports = {
           },
         },
       }),
-      imagemin,
+      // imagemin,
     ],
     chunkIds: 'deterministic',
     moduleIds: 'deterministic',
+  },
+  experiments: {
+    css: false,
   },
 };

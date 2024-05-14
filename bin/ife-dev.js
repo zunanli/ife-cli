@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-const { checkIfeCliVersion, pullESLintCodeAndInstallNPMPackage } = require('../lib/helpers');
+const { checkIfeCliVersion, pullESLintCodeAndInstallNPMPackage, checkDependenciesIsLocked } = require('../lib/helpers');
 
 const { devCheckIntervals, env } = require('../config/global');
 process.env.NODE_ENV = env.dev;
@@ -11,9 +11,11 @@ setInterval(() => {
   checkIfeCliVersion();
 }, devCheckIntervals);
 
-// 每小时拉取团队ESLint配置工程最新代码并安装NPM依赖
 setInterval(() => {
+  // 每小时拉取团队ESLint配置工程最新代码并安装NPM依赖
   pullESLintCodeAndInstallNPMPackage();
+  // 每小时检查npm依赖包版本号是否固定
+  checkDependenciesIsLocked();
 }, devCheckIntervals);
 
 require('./ife-cli')();
