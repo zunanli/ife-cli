@@ -16,6 +16,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     webappName,
     projectWebpackConfig,
     localIp,
+    clientBuildPrefixWithWebappName,
   } = global.ifeCliConstants;
   const { jsExtensionRegexp, clientBuildPrefix, criticialCssAssetsBuildPrefix, serverBuildPrefix, cdnServer } =
     globalConfig;
@@ -112,7 +113,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
               const hasRelativePathWithoutExt = typeof relativePathWithoutExt !== 'undefined';
               const hasExt = typeof ext !== 'undefined';
               if (hasRelativePathWithoutExt && hasExt) {
-                return `crossOrigin="anonymous" src="//${localIp}:${webpackDevServerPort}/${clientBuildPrefix}${webappName}/${relativePathWithoutExt}.js"`;
+                return `crossOrigin="anonymous" src="//${localIp}:${webpackDevServerPort}/${clientBuildPrefix}${webappName}/v1/${relativePathWithoutExt}.js"`;
               }
               return match;
             },
@@ -236,9 +237,18 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
       );
 
       const assetFileRelativePathList = ssrAssetFileRelativePathList.concat(csrAssetFileRelativePathList);
+      const mainJsRegex = /\/pages\/main_(.+)\.js/;
+      const { appVersion } = projectWebpackConfig;
       assetFileRelativePathList.forEach((csrAssetFileRelativePath) => {
         const uploadFile = {};
-        const cdnPath = `/${csrAssetFileRelativePath}`;
+        let cdnPath = `/${csrAssetFileRelativePath}`;
+        // 添加版本配置逻辑
+        if (appVersion && mainJsRegex.test(cdnPath)) {
+          cdnPath = cdnPath.replace(
+            clientBuildPrefixWithWebappName,
+            `${clientBuildPrefixWithWebappName}/${appVersion}`,
+          );
+        }
         uploadFile[cdnPath] = path.join(webappDirAbsolutePath, csrAssetFileRelativePath);
         uploadFiles.push(uploadFile);
       });
