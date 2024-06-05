@@ -113,7 +113,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
               const hasRelativePathWithoutExt = typeof relativePathWithoutExt !== 'undefined';
               const hasExt = typeof ext !== 'undefined';
               if (hasRelativePathWithoutExt && hasExt) {
-                return `crossOrigin="anonymous" src="//${localIp}:${webpackDevServerPort}/${clientBuildPrefix}${webappName}/v1/${relativePathWithoutExt}.js"`;
+                return `crossOrigin="anonymous" src="//${localIp}:${webpackDevServerPort}/${clientBuildPrefix}${webappName}/${relativePathWithoutExt}.js"`;
               }
               return match;
             },
