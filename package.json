@@ -46,6 +46,7 @@
     "@babel/preset-react": "7.23.3",
     "@babel/preset-typescript": "7.23.3",
     "@tencent/cosapi": "2.8.4",
+    "@tencent/rainbow-node-admin-sdk": "0.2.56",
     "@tencent/rainbow-node-sdk": "0.2.60",
     "babel-loader": "9.1.2",
     "case-sensitive-paths-webpack-plugin": "2.4.0",
