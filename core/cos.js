@@ -3,9 +3,10 @@ const got = require('got');
 const url = require('url');
 const COSAPI = require('@tencent/cosapi');
 const { Rainbow } = require('@tencent/rainbow-node-sdk');
-const { log, getWebAppName } = require('../lib/helpers');
+const { log, getWebAppName, changeKeyAutoRelease } = require('../lib/helpers');
 const { cdnServer } = require('../config/global');
 const { fullUpdateCdn } = global.ifeCliParams;
+const { projectWebpackConfig, clientBuildPrefixWithWebappName } = global.ifeCliConstants;
 
 const cdnFileMapPath = `/filemap/${getWebAppName()}/config.json`;
 
@@ -16,6 +17,8 @@ const httpRainbow = new Rainbow({
   isUsingFileCache: false,
   timeoutPolling: 1000,
 });
+
+const rainbowAdmin = 'app_version';
 
 /**
  * 格式化路径生成cdn全路径，文件地址(兼容蓝盾)
@@ -88,15 +91,40 @@ const uploadFileCacheMap = async (cosClinet, uploadFileMap, uploadFileMapFrozen)
  */
 module.exports = async (uploadFiles, UID, PWD) => {
   const uploadStartTime = Date.now();
-  const rainbowOpts = {
-    appID: '128e11ff-5085-4488-a465-2aea743fbb2a',
-    group: 'yunti',
-    envName: 'Default',
+
+  const baseRainbowOpts = {
     userID: UID,
     secretKey: PWD,
+    appID: '128e11ff-5085-4488-a465-2aea743fbb2a',
+  };
+  const rainbowOpts = {
+    group: 'yunti',
+    envName: 'Default',
+    ...baseRainbowOpts,
+  };
+
+  const rainbowAdminOpts = {
+    group: rainbowAdmin,
+    creator: 'Rainbow_default',
   };
   const cosRainbowConfig = await httpRainbow.get('COS', rainbowOpts);
   const { SID, SK } = JSON.parse(cosRainbowConfig);
+
+  const mainJsRegex = /\/pages\/main_(.+)\.js/;
+  const { appVersion } = projectWebpackConfig;
+  let appVersionConf = {};
+  try {
+    if (appVersion) {
+      const appVersionStr = await httpRainbow.get(getWebAppName(), {
+        ...baseRainbowOpts,
+        group: rainbowAdmin,
+        envName: 'Default',
+      });
+      appVersionConf = JSON.parse(appVersionStr);
+    }
+  } catch (error) {
+    log('获取七彩石版本配置信息异常', error.message);
+  }
 
   log('开始上传');
   const cosClinet = new COSAPI({
@@ -130,9 +158,16 @@ module.exports = async (uploadFiles, UID, PWD) => {
   }
 
   const uploadFileMapFrozen = _.cloneDeep(uploadFileMap);
+  const isMainJs = (jsFile) => appVersion && mainJsRegex.test(jsFile);
 
   for (const uploadFileItem of uploadFiles) {
-    const [cdnPath, filePath] = Object.entries(uploadFileItem)[0];
+    const uploadFileItemEntries = Object.entries(uploadFileItem)[0];
+    let cdnPath = uploadFileItemEntries[0];
+    const filePath = uploadFileItemEntries[1];
+    // 添加版本配置逻辑
+    if (isMainJs(cdnPath)) {
+      cdnPath = cdnPath.replace(clientBuildPrefixWithWebappName, `${clientBuildPrefixWithWebappName}/${appVersion}`);
+    }
     const { fullCdnPath, cacheFilePath } = formatPath(cdnPath, filePath);
     if (!fullUpdateCdn && uploadFileMap[cacheFilePath] === cdnPath) {
       log(`文件 '${filePath}' 在cos中已经存在 \n cos地址：'${fullCdnPath}'`);
@@ -151,6 +186,16 @@ module.exports = async (uploadFiles, UID, PWD) => {
     }
     uploadFileMap[cacheFilePath] = cdnPath;
     log(`上传 ${filePath} => ${fullCdnPath} 成功！耗时 ${Date.now() - startTime}ms `);
+    if (isMainJs(cdnPath)) {
+      appVersionConf[appVersion] = `${cdnServer}${cdnPath}`;
+      await changeKeyAutoRelease({
+        value: appVersionConf,
+        opts: {
+          ...baseRainbowOpts,
+          ...rainbowAdminOpts,
+        },
+      });
+    }
   }
   await uploadFileCacheMap(cosClinet, uploadFileMap, uploadFileMapFrozen);
 
