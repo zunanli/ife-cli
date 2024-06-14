@@ -24,7 +24,7 @@ module.exports = async () => {
     process.exit(-1);
   }
 
-  const { csrEntryList, ssrEntryList } = scanner();
+  const { csrEntryListAfterNormalized, ssrEntryListAfterNormalized } = scanner();
 
   const { webappDirAbsolutePath, clientBuildDirPath, serverBuildDirPath } = global.ifeCliConstants;
   const isIfeDev = require.main.filename.endsWith(packageConfig.bin['ife-dev']);
@@ -39,13 +39,13 @@ module.exports = async () => {
   await delAsync([clientBuildDirPath, serverBuildDirPath], { force: true });
   log('webpack compile start...');
   log('webapp js files to compile');
-  log('ssr entry list:', ssrEntryList);
-  log('csr entry list:', csrEntryList);
+  log('ssr entry list:', ssrEntryListAfterNormalized);
+  log('csr entry list:', csrEntryListAfterNormalized);
 
   const csrBuildStartTime = Date.now();
 
   const csrAssets = await require('../core/js-compiler/csr')({
-    csrEntryList,
+    csrEntryListAfterNormalized,
   });
 
   const csrBuildEndTime = Date.now();
@@ -53,7 +53,7 @@ module.exports = async () => {
   log(`项目 csr 构建完成！耗时 ${csrBuildEndTime - csrBuildStartTime}ms `);
 
   const ssrCompilerParams = {
-    ssrEntryList,
+    ssrEntryListAfterNormalized,
   };
 
   ssrCompilerParams.csrEntryFileRelativePathList = csrAssets.csrEntryFileRelativePathList;

@@ -1,12 +1,18 @@
 const fs = require('fs');
 const path = require('path');
 const ip = require('ip');
-const { log, getAllFilesByDir, getScriptElements, getProjectWebpackConfig } = require('../../lib/helpers');
+const {
+  log,
+  getAllFilesByDir,
+  getScriptElements,
+  getProjectWebpackConfig,
+  normalizePath,
+} = require('../../lib/helpers');
 const globalConfig = require('../../config/global');
 
 module.exports = () => {
-  const { webappDirPath } = global.ifeCliParams;
-  const webappDirAbsolutePath = path.resolve(webappDirPath);
+  const { webappDirPath } = normalizePath(global.ifeCliParams);
+  const webappDirAbsolutePath = normalizePath(path.resolve(webappDirPath));
   if (!fs.existsSync(webappDirAbsolutePath)) {
     log(`can't find the webapp directory path: ${webappDirAbsolutePath}`);
     process.exit(-1);
@@ -93,7 +99,6 @@ module.exports = () => {
   ifeCliConstants.ifeCliNodeModulesDirPath = `${__dirname}/../../node_modules/`;
   ifeCliConstants.clientSrcDirPath = path.join(srcDirPath, clientSrcDirName);
   ifeCliConstants.serverSrcDirPath = serverSrcDirPath;
-  log(srcDirPath);
   ifeCliConstants.webappNodeModulesPath = webappNodeModulesPath;
   ifeCliConstants.clientBuildDirPath = path.join(webappDirAbsolutePath, clientBuildPrefix);
   ifeCliConstants.serverBuildDirPath = path.join(webappDirAbsolutePath, serverBuildPrefix);
@@ -102,8 +107,29 @@ module.exports = () => {
   ifeCliConstants.clientBuildPrefixWithWebappName = `${clientBuildPrefix}${webappName}`;
   ifeCliConstants.projectWebpackConfig = getProjectWebpackConfig();
 
+  Object.keys(ifeCliConstants).forEach((ifeCliConstantsItemKey) => {
+    const ifeCliConstantsItem = ifeCliConstants[ifeCliConstantsItemKey];
+    if (typeof ifeCliConstantsItem === 'string') {
+      ifeCliConstants[ifeCliConstantsItemKey] = normalizePath(ifeCliConstantsItem);
+    }
+  });
+
+  // normalizePath for Windows/Mac
+  const csrEntryListAfterNormalized = {};
+  const ssrEntryListAfterNormalized = {};
+
+  Object.keys(csrEntryList).forEach((csrEntryListItemKey) => {
+    const csrEntryListItem = csrEntryList[csrEntryListItemKey];
+    csrEntryListAfterNormalized[normalizePath(csrEntryListItemKey)] = normalizePath(csrEntryListItem);
+  });
+
+  Object.keys(ssrEntryList).forEach((ssrEntryListItemKey) => {
+    const ssrEntryListItem = ssrEntryList[ssrEntryListItemKey];
+    ssrEntryListAfterNormalized[normalizePath(ssrEntryListItemKey)] = normalizePath(ssrEntryListItem);
+  });
+
   return {
-    csrEntryList,
-    ssrEntryList,
+    csrEntryListAfterNormalized,
+    ssrEntryListAfterNormalized,
   };
 };

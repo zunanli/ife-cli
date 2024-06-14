@@ -18,7 +18,7 @@ const iconfontBuild = require('../style-compiler/iconfont');
 const spritesBuild = require('../style-compiler/sprites');
 const { commonResolve } = require('../../config/webpack');
 
-module.exports = async ({ csrEntryList }) => {
+module.exports = async ({ csrEntryListAfterNormalized }) => {
   const {
     webappDirAbsolutePath,
     clientSrcDirPath,
@@ -74,7 +74,7 @@ module.exports = async ({ csrEntryList }) => {
     mode: process.env.NODE_ENV,
     devtool: webpackDevtool,
     context: webappDirAbsolutePath,
-    entry: csrEntryList,
+    entry: csrEntryListAfterNormalized,
     output: {
       path: webappDirAbsolutePath,
       crossOriginLoading: 'anonymous',

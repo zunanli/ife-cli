@@ -21,10 +21,6 @@ const globalConfig = {
   pngRegexp: /\.png$/,
   logSplitStr: '****************',
   cdnServer: '//ife.gtimg.com/',
-  runAppCommandList: {
-    setEnv: `export NODE_ENV=${process.env.NODE_ENV || 'development'}`,
-    start: 'node ./build/server/app.js',
-  },
   csrEntryFileNameWithoutExt: 'main',
   devCheckIntervals: 60 * 60 * 1000,
   imageDefaultCompressQuality: 80,

@@ -7,7 +7,7 @@ const globalConfig = require('../../config/global');
 const webpackCommonConfig = require('../../config/webpack');
 const { commonResolve } = require('../../config/webpack');
 
-module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRelativePathList }) => {
+module.exports = ({ ssrEntryListAfterNormalized, csrEntryFileRelativePathList, csrAssetFileRelativePathList }) => {
   const {
     webappDirAbsolutePath,
     clientSrcDirPath,
@@ -17,6 +17,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     projectWebpackConfig,
     localIp,
   } = global.ifeCliConstants;
+
   const { jsExtensionRegexp, clientBuildPrefix, criticialCssAssetsBuildPrefix, serverBuildPrefix, cdnServer } =
     globalConfig;
   const {
@@ -64,7 +65,7 @@ module.exports = ({ ssrEntryList, csrEntryFileRelativePathList, csrAssetFileRela
     mode: process.env.NODE_ENV,
     devtool: webpackDevtool,
     context: webappDirAbsolutePath,
-    entry: ssrEntryList,
+    entry: ssrEntryListAfterNormalized,
     cache: true,
     resolve: {
       ...commonResolve,

@@ -7,7 +7,7 @@ const {
   csrEntryFileNameWithoutExt,
   imageDefaultCompressQuality,
 } = require('./global');
-const { resolveBabelPluginsAndPresetsPath, getIncludeCallback } = require('../lib/helpers');
+const { resolveBabelPluginsAndPresetsPath, getIncludeCallback, normalizePath } = require('../lib/helpers');
 const webpack = require('@rspack/core');
 
 const postcssPlugins = [['postcss-preset-env']];
@@ -43,7 +43,8 @@ module.exports = {
         test: /\.(jpe?g|png|svg|webp)$/i,
         type: 'asset',
         include: (path) => {
-          return path.indexOf('assets/svg') === -1;
+          const pathNormalized = normalizePath(path);
+          return pathNormalized.indexOf('assets/svg') === -1;
         },
         parser: {
           dataUrlCondition: {
