@@ -204,7 +204,6 @@ module.exports = {
           },
         },
       }),
-      // imagemin,
     ],
     chunkIds: 'deterministic',
     moduleIds: 'deterministic',
