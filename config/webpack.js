@@ -11,6 +11,7 @@ const { resolveBabelPluginsAndPresetsPath, getIncludeCallback, normalizePath } =
 const webpack = require('@rspack/core');
 
 const postcssPlugins = [['postcss-preset-env']];
+const excludeMinimizerPath = '/apng';
 
 if (projectWebpackConfig.pxtorem) {
   postcssPlugins.push([
@@ -59,6 +60,7 @@ module.exports = {
       {
         test: /\.(jpe?g|png)$/,
         loader: ImageMinimizerPlugin.loader,
+        exclude: (path) => path.includes(excludeMinimizerPath),
         options: {
           minimizer: {
             implementation: ImageMinimizerPlugin.sharpMinify,
