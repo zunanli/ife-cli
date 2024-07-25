@@ -65,7 +65,8 @@ module.exports = {
           minimizer: {
             implementation: ImageMinimizerPlugin.sharpMinify,
             filter: (source, sourcePath) => {
-              return !require('is-animated')(require('fs').readFileSync(sourcePath));
+              const extName = require('path').extname(sourcePath.toLowerCase());
+              return extName === '.png' && !require('is-animated')(require('fs').readFileSync(sourcePath));
             },
             options: {
               encodeOptions: {
