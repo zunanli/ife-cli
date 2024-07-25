@@ -1,5 +1,5 @@
 const ImageMinimizerPlugin = require('image-minimizer-webpack-plugin');
-const { projectWebpackConfig, ifeCliNodeModulesDirPath, webappNodeModulesPath, isomorphicDirPath } =
+const { projectWebpackConfig, ifeCliNodeModulesDirPath, webappNodeModulesPath, isomorphicDirPath, clientBuildDirPath } =
   global.ifeCliConstants;
 const {
   clientSrcResourcePrefix,
@@ -9,6 +9,9 @@ const {
 } = require('./global');
 const { resolveBabelPluginsAndPresetsPath, getIncludeCallback, normalizePath } = require('../lib/helpers');
 const webpack = require('@rspack/core');
+const path = require('path');
+const fs = require('fs');
+const isAnimated = require('is-animated');
 
 const postcssPlugins = [['postcss-preset-env']];
 const excludeMinimizerPath = '/apng';
@@ -65,8 +68,8 @@ module.exports = {
           minimizer: {
             implementation: ImageMinimizerPlugin.sharpMinify,
             filter: (source, sourcePath) => {
-              const extName = require('path').extname(sourcePath.toLowerCase());
-              return extName === '.png' && !require('is-animated')(require('fs').readFileSync(sourcePath));
+              const extName = path.extname(sourcePath.toLowerCase());
+              return extName === '.png' && !isAnimated(fs.readFileSync(sourcePath));
             },
             options: {
               encodeOptions: {
@@ -192,7 +195,12 @@ module.exports = {
   performance: {
     // 资源体积安全拦截机制，默认值：maxAssetSize:244KiB maxEntrypointSize:244KiB
     assetFilter(assetFilename) {
-      return assetFilename !== 'app.js' && !assetFilename.endsWith('.map');
+      return (
+        assetFilename !== 'app.js' &&
+        !assetFilename.endsWith('.map') &&
+        assetFilename === '.png' &&
+        !isAnimated(fs.readFileSync(clientBuildDirPath))
+      );
     },
     hints: 'error',
     maxAssetSize: projectWebpackConfig.performance?.maxAssetSize || 250000,
