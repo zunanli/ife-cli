@@ -45,8 +45,9 @@ module.exports = async ({ csrEntryListAfterNormalized }) => {
     optimization,
     commonAlias,
     experiments,
+    haveHash,
   } = webpackCommonConfig;
-  const assetFileNamePrefix = `[name]_[contenthash:${assetFileHashLength}]`;
+  const assetFileNamePrefix = `[name]${haveHash ? `_[contenthash:${assetFileHashLength}]` : ''}`;
 
   await iconfontBuild();
   await spritesBuild();

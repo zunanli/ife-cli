@@ -7,7 +7,7 @@ const {
   csrEntryFileNameWithoutExt,
   imageDefaultCompressQuality,
 } = require('./global');
-const { resolveBabelPluginsAndPresetsPath, getIncludeCallback, normalizePath } = require('../lib/helpers');
+const { resolveBabelPluginsAndPresetsPath, getIncludeCallback, normalizePath, getHaveHash } = require('../lib/helpers');
 const webpack = require('@rspack/core');
 const path = require('path');
 const fs = require('fs');
@@ -180,6 +180,7 @@ module.exports = {
   ),
   headerLabelRegexp: /<\/head>/i,
   assetFileHashLength: 7,
+  haveHash: getHaveHash(),
   webpackDevServerPort: 9989,
   resolveLoader: {
     modules: [ifeCliNodeModulesDirPath, webappNodeModulesPath],

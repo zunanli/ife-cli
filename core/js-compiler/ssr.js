@@ -36,6 +36,7 @@ module.exports = ({ ssrEntryListAfterNormalized, csrEntryFileRelativePathList, c
     optimization,
     commonAlias,
     experiments,
+    haveHash,
   } = webpackCommonConfig;
 
   // 设置SSR构建策略下的`Babel Options`
@@ -82,7 +83,9 @@ module.exports = ({ ssrEntryListAfterNormalized, csrEntryFileRelativePathList, c
       path: webappDirAbsolutePath,
       filename: '[name].js',
       chunkFilename: `${serverBuildPrefix}[name].chunk.js`,
-      assetModuleFilename: `${criticialCssAssetsBuildPrefix}${webappName}/assets/[name]_[contenthash:${assetFileHashLength}][ext]`,
+      assetModuleFilename: `${criticialCssAssetsBuildPrefix}${webappName}/assets/[name]${
+        haveHash ? `_[contenthash:${assetFileHashLength}]` : ''
+      }[ext]`,
       libraryTarget: 'commonjs2',
       publicPath,
     },
