@@ -1,6 +1,6 @@
 {
   "name": "@tencent/ife-cli",
-  "version": "19.0.2-beta.1",
+  "version": "19.0.3",
   "description": "ife团队自动化构建工具(development与production环境)",
   "scripts": {
     "test": "jest --coverage --coverageDirectory ./test/coverage --runInBand",
@@ -37,7 +37,7 @@
     "ife-cli",
     "ife-dev"
   ],
-  "author": "mopduan",
+  "author": "jaguarzhang",
   "license": "MIT",
   "dependencies": {
     "@babel/core": "7.23.7",
