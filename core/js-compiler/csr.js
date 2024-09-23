@@ -140,11 +140,12 @@ module.exports = async ({ csrEntryListAfterNormalized }) => {
     log('webpack assets: ', csrAssets);
 
     // 生成静态资源映射表
-    const csrEntryFileRelativePathList = csrAssets.filter(
-      (assetFileRelativePath) =>
-        path.extname(assetFileRelativePath) === '.js' &&
-        path.basename(assetFileRelativePath).startsWith(`${csrEntryFileNameWithoutExt}_`),
-    );
+    const csrEntryFileRelativePathList = csrAssets.filter((assetFileRelativePath) => {
+      const isMain = haveHash ? `${csrEntryFileNameWithoutExt}_` : csrEntryFileNameWithoutExt;
+      return (
+        path.extname(assetFileRelativePath) === '.js' && path.basename(assetFileRelativePath).startsWith(`${isMain}`)
+      );
+    });
 
     const csrAssetFileRelativePathList = csrAssets.filter(
       (assetFileRelativePath) => path.extname(assetFileRelativePath) !== '.map',
