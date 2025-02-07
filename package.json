@@ -1,6 +1,6 @@
 {
   "name": "@tencent/ife-cli",
-  "version": "19.0.5",
+  "version": "19.0.6",
   "description": "ife团队自动化构建工具(development与production环境)",
   "scripts": {
     "test": "jest --coverage --coverageDirectory ./test/coverage --runInBand",
