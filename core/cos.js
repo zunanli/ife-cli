@@ -177,7 +177,7 @@ module.exports = async (uploadFiles, UID, PWD) => {
     const startTime = Date.now();
     const data = await cosClinet.run({
       method: 'put',
-      uri: cdnPath,
+      uri: encodeURI(cdnPath),
       bucket: BUCKETNAME,
       filePath,
     });
